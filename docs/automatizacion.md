@@ -311,7 +311,7 @@ Estás bien: esa es la página de inicio de Google Cloud. Ahora mismo estás den
   2. Pulsa New repository. De nombre pon exactamente luisrovirac.github.io (tu usuario de
      GitHub), márcalo Public y pulsa Create repository.
   3. Pulsa uploading an existing file y arrastra los dos archivos de
-     C:\Users\User\Projects\SaxNew\AjedrezCanal\legal\. Pulsa Commit changes.
+     legal/ de este proyecto. Pulsa Commit changes.
   4. Espera 1 o 2 minutos y comprueba que abren:
      - https://luisrovirac.github.io/
      - https://luisrovirac.github.io/privacidad.html
@@ -344,7 +344,7 @@ Estás bien: esa es la página de inicio de Google Cloud. Ahora mismo estás den
   ┌──────────────────┬────────────────────────────────────────────────────────────────┐
   │      Campo       │                           Qué poner                            │
   ├──────────────────┼────────────────────────────────────────────────────────────────┤
-  │ User support     │ Déjalo como está (fischerteachchess@gmail.com).                │
+  │ User support     │ Déjalo como está (tu correo).                                  │
   │ email            │                                                                │
   ├──────────────────┼────────────────────────────────────────────────────────────────┤
   │ App logo         │ Nada. No subas logo. Como dice el texto de la pantalla, si     │
@@ -370,7 +370,7 @@ Estás bien: esa es la página de inicio de Google Cloud. Ahora mismo estás den
   subido las dos páginas al repositorio luisrovirac.github.io (el paso 1 que te expliqué).
   Abre las dos URLs en el navegador para comprobar que cargan.
 
-  Más abajo, en Developer contact information, pon también fischerteachchess@gmail.com.
+  Más abajo, en Developer contact information, pon también tu correo.
   Luego pulsa Save.
 
   Después ve a Audience → Publish app → Confirm, y reintenta pnpm auth:youtube

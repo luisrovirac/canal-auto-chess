@@ -1,5 +1,31 @@
-node_modules
+# Dependencias
+node_modules/
+
+# Claves y tokens: nunca al repositorio
 .env
-out
+.env.*
+!.env.example
+*.pem
+*.key
+client_secret*.json
+
+# Se genera solo: videos, portadas, banco de puzzles (pnpm importar), cola, historial y copias de seguridad
+/out/
+/data/
+
+# Temporales y registros
+*.tmp
+*.part
+*.log
+.pnpm-store/
+*.tsbuildinfo
+
+# Ajustes personales de Claude Code y del editor
+.claude/settings.local.json
+.vscode/
+.idea/
+
+# Sistema
 .DS_Store
-data
+Thumbs.db
+desktop.ini
