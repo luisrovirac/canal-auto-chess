@@ -1,0 +1,59 @@
+{
+  "id": "00010",
+  "idioma": "es",
+  "fen": "r1b1k2r/pp4pp/3bp1n1/8/2B1PQ2/2P1P3/P5PP/qN3RK1 w kq - 0 15",
+  "titulo": "MATE EN 3",
+  "bando": "Juegan blancas",
+  "segundos": 10,
+  "gancho": "Muy pocos ven la primera jugada.",
+  "intro": "Tu turno con las blancas: mate en tres. ¡Diez segundos!",
+  "pistas": [
+    "BUSCA LA DEBILIDAD",
+    "BUSCA LOS JAQUES",
+    "PISTA: EL ALFIL ES CLAVE",
+    "¡ÚLTIMOS SEGUNDOS!"
+  ],
+  "pasos": [
+    {
+      "jugada": "Bb5+",
+      "texto": "Primero alfil b5, jaque al rey.",
+      "retraso": 0.38
+    },
+    {
+      "jugada": "Bd7",
+      "texto": "La única defensa es tapar: alfil d7.",
+      "retraso": 2.14
+    },
+    {
+      "jugada": "Qf7+",
+      "texto": "Seguimos con dama f7, ¡jaque!",
+      "retraso": 0.7
+    },
+    {
+      "jugada": "Kd8",
+      "texto": "El rey huye a d8.",
+      "retraso": 0.94
+    },
+    {
+      "jugada": "Qxd7#",
+      "texto": "Y para terminar, dama por d7. ¡Mate!",
+      "retraso": 1.18
+    }
+  ],
+  "cierre": "¿Lo viste a tiempo? Dímelo en comentarios. Y sígueme para más.",
+  "portada": {
+    "texto": "¿Te atreves?"
+  },
+  "origen": {
+    "fuente": "lichess",
+    "id": "NXYag",
+    "rating": 2165,
+    "temas": [
+      "exposedKing",
+      "long",
+      "mate",
+      "mateIn3",
+      "middlegame"
+    ]
+  }
+}

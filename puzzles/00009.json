@@ -1,0 +1,60 @@
+{
+  "id": "00009",
+  "idioma": "es",
+  "fen": "1k6/pp6/2p2b2/2n1pBp1/4P1P1/1Pq2P1P/P1P3K1/3Q4 w - - 0 30",
+  "titulo": "MATE EN 3",
+  "bando": "Juegan blancas",
+  "segundos": 10,
+  "gancho": "Hasta los maestros dudan aquí.",
+  "intro": "Juegas con blancas, mate en tres. ¡Tienes diez segundos!",
+  "pistas": [
+    "PIENSA RÁPIDO",
+    "EMPIEZA CON JAQUE",
+    "PISTA: MIRA LA DAMA",
+    "¡TIEMPO CASI FUERA!"
+  ],
+  "pasos": [
+    {
+      "jugada": "Qd6+",
+      "texto": "Todo empieza con dama d6, jaque.",
+      "retraso": 0.86
+    },
+    {
+      "jugada": "Ka8",
+      "texto": "El rey solo puede ir a a8.",
+      "retraso": 1.62
+    },
+    {
+      "jugada": "Qf8+",
+      "texto": "Insistimos: dama f8, ¡jaque!",
+      "retraso": 1.14
+    },
+    {
+      "jugada": "Bd8",
+      "texto": "Las negras tapan con alfil d8.",
+      "retraso": 1.14
+    },
+    {
+      "jugada": "Qxd8#",
+      "texto": "Dama por d8, jaque mate. Esto es el mate del pasillo, de manual.",
+      "retraso": 0
+    }
+  ],
+  "cierre": "Comparte este reto con alguien que juegue ajedrez y sígueme para más.",
+  "portada": {
+    "texto": "Jugada genial"
+  },
+  "origen": {
+    "fuente": "lichess",
+    "id": "pmcJD",
+    "rating": 1600,
+    "temas": [
+      "backRankMate",
+      "endgame",
+      "fork",
+      "long",
+      "mate",
+      "mateIn3"
+    ]
+  }
+}

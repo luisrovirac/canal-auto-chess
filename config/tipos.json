@@ -1,0 +1,77 @@
+[
+  {
+    "id": "mate",
+    "nombre": "Mate",
+    "activo": true,
+    "peso": 40,
+    "temas": [
+      "mate"
+    ],
+    "excluye": [],
+    "sacrificio": false,
+    "mezcla": {
+      "2": 60,
+      "3": 40
+    }
+  },
+  {
+    "id": "brillante",
+    "nombre": "Jugada brillante",
+    "activo": true,
+    "peso": 20,
+    "temas": [
+      "sacrifice"
+    ],
+    "excluye": [
+      "mate",
+      "equality",
+      "endgame"
+    ],
+    "sacrificio": true,
+    "mezcla": {
+      "2": 60,
+      "3": 40
+    }
+  },
+  {
+    "id": "final",
+    "nombre": "Final",
+    "activo": true,
+    "peso": 20,
+    "temas": [
+      "endgame"
+    ],
+    "excluye": [
+      "mate",
+      "equality",
+      "advantage"
+    ],
+    "sacrificio": false,
+    "mezcla": {
+      "2": 40,
+      "3": 40,
+      "4": 20
+    }
+  },
+  {
+    "id": "ventaja",
+    "nombre": "Lograr ventaja",
+    "activo": true,
+    "peso": 20,
+    "temas": [
+      "advantage",
+      "crushing"
+    ],
+    "excluye": [
+      "mate",
+      "equality",
+      "endgame",
+      "sacrifice"
+    ],
+    "sacrificio": false,
+    "mezcla": {
+      "2": 60,
+      "3": 40
+    }
+  }
+]

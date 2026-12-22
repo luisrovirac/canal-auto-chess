@@ -1,0 +1,61 @@
+{
+  "id": "00008",
+  "idioma": "es",
+  "fen": "r2q1rk1/ppp2p1p/3p2Pp/8/2B1P3/2b3Q1/PP3PP1/n4K1R w - - 0 17",
+  "titulo": "MATE EN 3",
+  "bando": "Juegan blancas",
+  "segundos": 10,
+  "gancho": "Pocos lo resuelven a tiempo.",
+  "intro": "Juegan blancas y dan mate en tres. Diez segundos, ¡ya!",
+  "pistas": [
+    "CONCÉNTRATE",
+    "PRUEBA CON UN JAQUE",
+    "PISTA: USA EL PEÓN",
+    "¡SE ACABA EL TIEMPO!"
+  ],
+  "pasos": [
+    {
+      "jugada": "gxf7+",
+      "texto": "¿Lo viste? Todo empieza con peón por f7, ¡un jaque doble!",
+      "retraso": 1.66
+    },
+    {
+      "jugada": "Kh8",
+      "texto": "El rey se esconde en h8.",
+      "retraso": 1.18
+    },
+    {
+      "jugada": "Qxc3+",
+      "texto": "Ahora dama por c3, otra vez jaque.",
+      "retraso": 0.46
+    },
+    {
+      "jugada": "Qf6",
+      "texto": "Solo queda interponer: dama f6.",
+      "retraso": 1.46
+    },
+    {
+      "jugada": "Qxf6#",
+      "texto": "Dama por f6, y es jaque mate.",
+      "retraso": 0
+    }
+  ],
+  "cierre": "Un reto al día y tu ajedrez cambia. Sígueme para no perderte ninguno.",
+  "portada": {
+    "texto": "Casi nadie lo ve"
+  },
+  "origen": {
+    "fuente": "lichess",
+    "id": "5Kr7T",
+    "rating": 1737,
+    "temas": [
+      "advancedPawn",
+      "doubleCheck",
+      "kingsideAttack",
+      "long",
+      "mate",
+      "mateIn3",
+      "middlegame"
+    ]
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "id": "00002",
+  "idioma": "es",
+  "fen": "r1b2k1b/pp5Q/2p1p1B1/4P1N1/3P1r2/8/P3KPP1/q7 w - - 2 22",
+  "titulo": "MATE EN 2",
+  "bando": "Juegan blancas",
+  "segundos": 10,
+  "gancho": "Encuentra el mate. Ya.",
+  "intro": "Tu turno con las blancas: mate en dos. ¡Diez segundos!",
+  "pistas": [
+    "CONCÉNTRATE",
+    "PRUEBA CON UN JAQUE",
+    "PISTA: USA LA DAMA",
+    "¡TIEMPO CASI FUERA!"
+  ],
+  "pasos": [
+    {
+      "jugada": "Qxh8+",
+      "texto": "Primero dama por h8, jaque al rey.",
+      "retraso": 0.3
+    },
+    {
+      "jugada": "Ke7",
+      "texto": "El rey se esconde en e7.",
+      "retraso": 1.42
+    },
+    {
+      "jugada": "Qe8#",
+      "texto": "Remata dama e8: jaque mate.",
+      "retraso": 0.54
+    }
+  ],
+  "cierre": "Comparte este reto con alguien que juegue ajedrez y sígueme para más.",
+  "portada": {
+    "texto": "El mate secreto"
+  },
+  "origen": {
+    "fuente": "lichess",
+    "id": "FXJsm",
+    "rating": 1601,
+    "temas": [
+      "hangingPiece",
+      "mate",
+      "mateIn2",
+      "middlegame",
+      "short"
+    ]
+  }
+}

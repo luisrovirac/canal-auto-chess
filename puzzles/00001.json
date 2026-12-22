@@ -1,0 +1,48 @@
+{
+  "id": "00001",
+  "idioma": "es",
+  "fen": "r1b2rk1/pp3Npp/2p5/q7/8/1Q6/PPP2PPP/R3R1K1 w - - 0 1",
+  "titulo": "MATE EN 3",
+  "bando": "Juegan blancas",
+  "segundos": 10,
+  "gancho": "Casi nadie encuentra este mate.",
+  "intro": "Mate en tres, juegan blancas. ¡Tienes diez segundos!",
+  "pistas": [
+    "¿LO VES?",
+    "BUSCA LOS JAQUES",
+    "PISTA: HAY UN SACRIFICIO",
+    "¡ÚLTIMOS SEGUNDOS!"
+  ],
+  "pasos": [
+    {
+      "jugada": "Nh6+",
+      "texto": "¿Lo viste? Empezamos con caballo h6, ¡jaque doble!",
+      "retraso": 1.6
+    },
+    {
+      "jugada": "Kh8",
+      "texto": "El rey solo puede esconderse en la esquina.",
+      "retraso": 0.3
+    },
+    {
+      "jugada": "Qg8+",
+      "texto": "Y ahora lo brillante: dama g8, ¡entregando la dama!",
+      "insignia": "!!",
+      "retraso": 1.6
+    },
+    {
+      "jugada": "Rxg8",
+      "texto": "La torre está obligada a capturar.",
+      "retraso": 1.3
+    },
+    {
+      "jugada": "Nf7#",
+      "texto": "Y caballo f7, jaque mate. El famoso mate de la coz.",
+      "retraso": 0.3
+    }
+  ],
+  "cierre": "Si lo viste, sígueme para más retos. Y si no, sígueme y aprende a verlos.",
+  "portada": {
+    "texto": "Casi nadie lo ve"
+  }
+}

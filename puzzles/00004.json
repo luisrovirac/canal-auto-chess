@@ -1,0 +1,49 @@
+{
+  "id": "00004",
+  "idioma": "es",
+  "fen": "r1b2r1k/pp2Np2/2p2bpp/6N1/2n5/6P1/PPP2PP1/4KB1R w K - 0 17",
+  "titulo": "MATE EN 2",
+  "bando": "Juegan blancas",
+  "segundos": 10,
+  "gancho": "Tu rival no lo vio venir.",
+  "intro": "Las blancas tienen mate en dos. ¿Lo encuentras en diez segundos?",
+  "pistas": [
+    "MIRA BIEN EL REY",
+    "EL REY ESTÁ EXPUESTO",
+    "PISTA: LA TORRE ES CLAVE",
+    "¡RÁPIDO!"
+  ],
+  "pasos": [
+    {
+      "jugada": "Rxh6+",
+      "texto": "¿Lo encontraste? Todo empieza con torre por h6, jaque.",
+      "retraso": 2.06
+    },
+    {
+      "jugada": "Kg7",
+      "texto": "El rey huye a g7.",
+      "retraso": 0.94
+    },
+    {
+      "jugada": "Rh7#",
+      "texto": "Y torre h7. Jaque mate, sin escapatoria.",
+      "retraso": 0.14
+    }
+  ],
+  "cierre": "¿Lo resolviste? Cuéntamelo en los comentarios y sígueme para el próximo reto.",
+  "portada": {
+    "texto": "Imposible verlo"
+  },
+  "origen": {
+    "fuente": "lichess",
+    "id": "0Av3a",
+    "rating": 1560,
+    "temas": [
+      "kingsideAttack",
+      "mate",
+      "mateIn2",
+      "middlegame",
+      "short"
+    ]
+  }
+}

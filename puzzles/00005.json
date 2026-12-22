@@ -1,0 +1,58 @@
+{
+  "id": "00005",
+  "idioma": "es",
+  "fen": "1r4k1/p4pp1/7p/5Q2/K3P1PP/2Rq4/1P6/7R b - - 0 32",
+  "titulo": "MATE EN 3",
+  "bando": "Juegan negras",
+  "segundos": 10,
+  "gancho": "Nadie vio esta jugada en la partida.",
+  "intro": "Encuentra el mate en tres con negras. Tienes diez segundos.",
+  "pistas": [
+    "BUSCA LA DEBILIDAD",
+    "BUSCA LOS JAQUES",
+    "PISTA: USA LA DAMA",
+    "¡AHORA O NUNCA!"
+  ],
+  "pasos": [
+    {
+      "jugada": "Qd4+",
+      "texto": "¡Tiempo! La primera es dama d4, con jaque.",
+      "retraso": 1.5
+    },
+    {
+      "jugada": "Ka3",
+      "texto": "El rey escapa a a3, no hay otra.",
+      "retraso": 0.94
+    },
+    {
+      "jugada": "Qb4+",
+      "texto": "Insistimos: dama b4, ¡jaque!",
+      "retraso": 1.06
+    },
+    {
+      "jugada": "Ka2",
+      "texto": "Al rey solo le queda a2.",
+      "retraso": 1.26
+    },
+    {
+      "jugada": "Qxb2#",
+      "texto": "Y para terminar, dama por b2. ¡Mate!",
+      "retraso": 1.26
+    }
+  ],
+  "cierre": "Guarda este video y sígueme: cada día un mate nuevo.",
+  "portada": {
+    "texto": "¿Lo encuentras?"
+  },
+  "origen": {
+    "fuente": "lichess",
+    "id": "7ONRl",
+    "rating": 1971,
+    "temas": [
+      "endgame",
+      "long",
+      "mate",
+      "mateIn3"
+    ]
+  }
+}

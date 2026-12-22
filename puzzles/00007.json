@@ -1,0 +1,58 @@
+{
+  "id": "00007",
+  "idioma": "es",
+  "fen": "4b2k/4P1pp/p3Qp2/P2B4/4P3/6PK/8/3q4 b - - 2 44",
+  "titulo": "MATE EN 3",
+  "bando": "Juegan negras",
+  "segundos": 10,
+  "gancho": "Diez segundos. Un mate.",
+  "intro": "Con negras, mate en tres. Diez segundos empiezan… ¡ahora!",
+  "pistas": [
+    "¿LO VES?",
+    "EL REY ESTÁ EXPUESTO",
+    "PISTA: LA DAMA ES CLAVE",
+    "¡ÚLTIMOS SEGUNDOS!"
+  ],
+  "pasos": [
+    {
+      "jugada": "Qh1+",
+      "texto": "Vamos con la solución. Empezamos con dama h1, ¡jaque!",
+      "retraso": 2.14
+    },
+    {
+      "jugada": "Kg4",
+      "texto": "El rey huye a g4.",
+      "retraso": 0.94
+    },
+    {
+      "jugada": "Bh5+",
+      "texto": "Seguimos con alfil h5, ¡jaque!",
+      "retraso": 0.66
+    },
+    {
+      "jugada": "Kf5",
+      "texto": "El rey escapa a f5, no hay otra.",
+      "retraso": 1.02
+    },
+    {
+      "jugada": "Qf1#",
+      "texto": "Y dama f1, ¡jaque mate!",
+      "retraso": 0.06
+    }
+  ],
+  "cierre": "Lo vieras o no, lo importante es entrenar. Sígueme para más retos.",
+  "portada": {
+    "texto": "Solo para genios"
+  },
+  "origen": {
+    "fuente": "lichess",
+    "id": "lGAPI",
+    "rating": 1912,
+    "temas": [
+      "endgame",
+      "long",
+      "mate",
+      "mateIn3"
+    ]
+  }
+}

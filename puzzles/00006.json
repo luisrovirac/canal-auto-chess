@@ -1,0 +1,49 @@
+{
+  "id": "00006",
+  "idioma": "es",
+  "fen": "2r2rk1/pp2ppb1/1q4Np/3p4/1n1P4/1P1QPPnP/P5P1/1BR2RK1 w - - 1 22",
+  "titulo": "MATE EN 2",
+  "bando": "Juegan blancas",
+  "segundos": 10,
+  "gancho": "Solo los genios ven esto.",
+  "intro": "Mate en dos, juegan blancas. ¡Tienes diez segundos!",
+  "pistas": [
+    "OBSERVA EL TABLERO",
+    "EMPIEZA CON JAQUE",
+    "PISTA: MIRA EL CABALLO",
+    "¡TIEMPO CASI FUERA!"
+  ],
+  "pasos": [
+    {
+      "jugada": "Nxe7+",
+      "texto": "¿Lo sacaste? Caballo por e7, jaque, y el rey ya no tiene paz.",
+      "retraso": 1.02
+    },
+    {
+      "jugada": "Kh8",
+      "texto": "El rey solo puede ir a h8.",
+      "retraso": 1.26
+    },
+    {
+      "jugada": "Qh7#",
+      "texto": "Remata dama h7: jaque mate.",
+      "retraso": 0.54
+    }
+  ],
+  "cierre": "Así se entrena el ojo táctico. Sígueme para el siguiente reto.",
+  "portada": {
+    "texto": "Mate brillante"
+  },
+  "origen": {
+    "fuente": "lichess",
+    "id": "bidxa",
+    "rating": 1280,
+    "temas": [
+      "fork",
+      "mate",
+      "mateIn2",
+      "middlegame",
+      "short"
+    ]
+  }
+}

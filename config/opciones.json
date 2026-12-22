@@ -1,0 +1,2336 @@
+{
+  "gancho": [
+    {
+      "id": "b01",
+      "texto": "Casi nadie encuentra este mate.",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "b02",
+      "texto": "Solo los genios ven esto.",
+      "activa": true
+    },
+    {
+      "id": "b03",
+      "texto": "Este mate parece imposible.",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "b04",
+      "texto": "¿Eres capaz de verlo?",
+      "activa": true
+    },
+    {
+      "id": "b05",
+      "texto": "Tu rival no lo vio venir.",
+      "activa": true
+    },
+    {
+      "id": "b06",
+      "texto": "Esto no lo ve cualquiera.",
+      "activa": true
+    },
+    {
+      "id": "b07",
+      "texto": "Un mate que muy pocos ven.",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "b08",
+      "texto": "Pocos lo resuelven a tiempo.",
+      "activa": true
+    },
+    {
+      "id": "b09",
+      "texto": "{Segundos_letras} segundos. Un mate.",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "b10",
+      "texto": "¿Lo encuentras antes que yo?",
+      "activa": true
+    },
+    {
+      "id": "b11",
+      "texto": "Este reto engaña a todos.",
+      "activa": true
+    },
+    {
+      "id": "b12",
+      "texto": "Si lo ves, eres un crack.",
+      "activa": true
+    },
+    {
+      "id": "b13",
+      "texto": "Atrévete con este mate.",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "b14",
+      "texto": "La jugada es increíble.",
+      "activa": true
+    },
+    {
+      "id": "b15",
+      "texto": "Hasta los maestros dudan aquí.",
+      "activa": true
+    },
+    {
+      "id": "b16",
+      "texto": "Mira bien antes de mover.",
+      "activa": true
+    },
+    {
+      "id": "b17",
+      "texto": "La solución te va a sorprender.",
+      "activa": true
+    },
+    {
+      "id": "b18",
+      "texto": "Una jugada lo cambia todo.",
+      "activa": true
+    },
+    {
+      "id": "b19",
+      "texto": "Encuentra el mate. Ya.",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "b20",
+      "texto": "¿Te atreves con este reto?",
+      "activa": true
+    },
+    {
+      "id": "b21",
+      "texto": "Muy pocos ven la primera jugada.",
+      "activa": true
+    },
+    {
+      "id": "b22",
+      "texto": "Este mate es una obra de arte.",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "b23",
+      "texto": "Prepárate para pensar rápido.",
+      "activa": true
+    },
+    {
+      "id": "b24",
+      "texto": "El noventa por ciento falla aquí.",
+      "activa": true
+    },
+    {
+      "id": "b25",
+      "texto": "Nadie vio esta jugada en la partida.",
+      "activa": true
+    },
+    {
+      "id": "c26",
+      "texto": "Hay una jugada brillante. Encuéntrala.",
+      "activa": true,
+      "tipos": [
+        "brillante"
+      ]
+    },
+    {
+      "id": "c27",
+      "texto": "Esta jugada parece un error.",
+      "activa": true,
+      "tipos": [
+        "brillante"
+      ]
+    },
+    {
+      "id": "c28",
+      "texto": "¿Ves la jugada genial?",
+      "activa": true,
+      "tipos": [
+        "brillante"
+      ]
+    },
+    {
+      "id": "c29",
+      "texto": "Una jugada de otro planeta.",
+      "activa": true,
+      "tipos": [
+        "brillante"
+      ]
+    },
+    {
+      "id": "c30",
+      "texto": "Solo los valientes juegan esto.",
+      "activa": true,
+      "tipos": [
+        "brillante"
+      ]
+    },
+    {
+      "id": "c31",
+      "texto": "La mejor jugada es la que más asusta.",
+      "activa": true,
+      "tipos": [
+        "brillante"
+      ]
+    },
+    {
+      "id": "c32",
+      "texto": "¿Sabes ganar este final?",
+      "activa": true,
+      "tipos": [
+        "final"
+      ]
+    },
+    {
+      "id": "c33",
+      "texto": "Pocas piezas, mucho veneno.",
+      "activa": true,
+      "tipos": [
+        "final"
+      ]
+    },
+    {
+      "id": "c34",
+      "texto": "Los finales no perdonan.",
+      "activa": true,
+      "tipos": [
+        "final"
+      ]
+    },
+    {
+      "id": "c35",
+      "texto": "Este final se gana. ¿Cómo?",
+      "activa": true,
+      "tipos": [
+        "final"
+      ]
+    },
+    {
+      "id": "c36",
+      "texto": "Aquí se separan los que saben.",
+      "activa": true,
+      "tipos": [
+        "final"
+      ]
+    },
+    {
+      "id": "c37",
+      "texto": "Un solo camino gana este final.",
+      "activa": true,
+      "tipos": [
+        "final"
+      ]
+    },
+    {
+      "id": "c38",
+      "texto": "Tu rival acaba de equivocarse.",
+      "activa": true,
+      "tipos": [
+        "ventaja"
+      ]
+    },
+    {
+      "id": "c39",
+      "texto": "¿Cómo castigas este error?",
+      "activa": true,
+      "tipos": [
+        "ventaja"
+      ]
+    },
+    {
+      "id": "c40",
+      "texto": "Una jugada y la partida es tuya.",
+      "activa": true,
+      "tipos": [
+        "ventaja"
+      ]
+    },
+    {
+      "id": "c41",
+      "texto": "Aquí hay ventaja. Búscala.",
+      "activa": true,
+      "tipos": [
+        "ventaja"
+      ]
+    },
+    {
+      "id": "c42",
+      "texto": "No la dejes escapar.",
+      "activa": true,
+      "tipos": [
+        "ventaja"
+      ]
+    },
+    {
+      "id": "c43",
+      "texto": "Hay algo escondido en esta posición.",
+      "activa": true,
+      "tipos": [
+        "ventaja"
+      ]
+    }
+  ],
+  "mensaje": [
+    {
+      "id": "b01",
+      "texto": "MATE EN {n}",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "c02",
+      "texto": "JUGADA BRILLANTE",
+      "activa": true,
+      "tipos": [
+        "brillante"
+      ]
+    },
+    {
+      "id": "c03",
+      "texto": "LA JUGADA GENIAL",
+      "activa": true,
+      "tipos": [
+        "brillante"
+      ]
+    },
+    {
+      "id": "c04",
+      "texto": "GANA EL FINAL",
+      "activa": true,
+      "tipos": [
+        "final"
+      ]
+    },
+    {
+      "id": "c05",
+      "texto": "FINAL GANADOR",
+      "activa": true,
+      "tipos": [
+        "final"
+      ]
+    },
+    {
+      "id": "c06",
+      "texto": "LOGRA VENTAJA",
+      "activa": true,
+      "tipos": [
+        "ventaja"
+      ]
+    },
+    {
+      "id": "c07",
+      "texto": "GANA VENTAJA",
+      "activa": true,
+      "tipos": [
+        "ventaja"
+      ]
+    }
+  ],
+  "bando": [
+    {
+      "id": "b01",
+      "texto": "Juegan {bando}",
+      "activa": true
+    }
+  ],
+  "intro": [
+    {
+      "id": "b01",
+      "texto": "Mate en {n_letras}, juegan {bando}. ¡Tienes {segundos_letras} segundos!",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "b02",
+      "texto": "Juegan {bando} y dan mate en {n_letras}. {Segundos_letras} segundos, ¡ya!",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "b03",
+      "texto": "Mueven {bando}. Encuentra el mate en {n_letras} en {segundos_letras} segundos.",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "b04",
+      "texto": "Mate en {n_letras} para las {bando}. El reloj corre: ¡{segundos_letras} segundos!",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "b05",
+      "texto": "Las {bando} tienen mate en {n_letras}. ¿Lo encuentras en {segundos_letras} segundos?",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "b06",
+      "texto": "Te toca con {bando}. Mate en {n_letras}. ¡{Segundos_letras} segundos, adelante!",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "b07",
+      "texto": "Juegas con {bando}, mate en {n_letras}. ¡Tienes {segundos_letras} segundos!",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "b08",
+      "texto": "Mate en {n_letras}. Juegan {bando}. {Segundos_letras} segundos en el reloj… ¡ya!",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "b09",
+      "texto": "Las {bando} mueven y dan mate en {n_letras}. ¡{Segundos_letras} segundos para verlo!",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "b10",
+      "texto": "Tu turno con las {bando}: mate en {n_letras}. ¡{Segundos_letras} segundos!",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "b11",
+      "texto": "Encuentra el mate en {n_letras} con {bando}. Tienes {segundos_letras} segundos.",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "b12",
+      "texto": "Con {bando}, mate en {n_letras}. {Segundos_letras} segundos empiezan… ¡ahora!",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "c13",
+      "texto": "Juegan {bando} y hay una jugada brillante. ¡Tienes {segundos_letras} segundos!",
+      "activa": true,
+      "tipos": [
+        "brillante"
+      ]
+    },
+    {
+      "id": "c14",
+      "texto": "Las {bando} tienen una jugada genial. ¿La encuentras en {segundos_letras} segundos?",
+      "activa": true,
+      "tipos": [
+        "brillante"
+      ]
+    },
+    {
+      "id": "c15",
+      "texto": "Te toca con {bando}. Busca la jugada brillante. ¡{Segundos_letras} segundos!",
+      "activa": true,
+      "tipos": [
+        "brillante"
+      ]
+    },
+    {
+      "id": "c16",
+      "texto": "Mueven {bando}. Una sola jugada deslumbra. {Segundos_letras} segundos, ¡ya!",
+      "activa": true,
+      "tipos": [
+        "brillante"
+      ]
+    },
+    {
+      "id": "c17",
+      "texto": "Tu turno con las {bando}: encuentra el golpe brillante en {segundos_letras} segundos.",
+      "activa": true,
+      "tipos": [
+        "brillante"
+      ]
+    },
+    {
+      "id": "c18",
+      "texto": "Final con ventaja para las {bando}. ¿Cómo se gana? ¡{Segundos_letras} segundos!",
+      "activa": true,
+      "tipos": [
+        "final"
+      ]
+    },
+    {
+      "id": "c19",
+      "texto": "Juegan {bando} y ganan este final. Tienes {segundos_letras} segundos.",
+      "activa": true,
+      "tipos": [
+        "final"
+      ]
+    },
+    {
+      "id": "c20",
+      "texto": "Las {bando} mueven y ganan. ¿Ves el camino en {segundos_letras} segundos?",
+      "activa": true,
+      "tipos": [
+        "final"
+      ]
+    },
+    {
+      "id": "c21",
+      "texto": "Te toca con {bando}. Gana este final. ¡{Segundos_letras} segundos, adelante!",
+      "activa": true,
+      "tipos": [
+        "final"
+      ]
+    },
+    {
+      "id": "c22",
+      "texto": "Tu turno con las {bando}: un final que se gana. {Segundos_letras} segundos, ¡ya!",
+      "activa": true,
+      "tipos": [
+        "final"
+      ]
+    },
+    {
+      "id": "c23",
+      "texto": "Juegan {bando} y consiguen ventaja. ¡Tienes {segundos_letras} segundos!",
+      "activa": true,
+      "tipos": [
+        "ventaja"
+      ]
+    },
+    {
+      "id": "c24",
+      "texto": "Las {bando} pueden castigar el error. ¿Lo ves en {segundos_letras} segundos?",
+      "activa": true,
+      "tipos": [
+        "ventaja"
+      ]
+    },
+    {
+      "id": "c25",
+      "texto": "Te toca con {bando}. Busca la jugada que da ventaja. ¡{Segundos_letras} segundos!",
+      "activa": true,
+      "tipos": [
+        "ventaja"
+      ]
+    },
+    {
+      "id": "c26",
+      "texto": "Mueven {bando}. ¿Cómo sacan ventaja? {Segundos_letras} segundos, ¡ya!",
+      "activa": true,
+      "tipos": [
+        "ventaja"
+      ]
+    },
+    {
+      "id": "c27",
+      "texto": "Tu turno con las {bando}: encuentra la mejor jugada en {segundos_letras} segundos.",
+      "activa": true,
+      "tipos": [
+        "ventaja"
+      ]
+    }
+  ],
+  "cierre": [
+    {
+      "id": "b01",
+      "texto": "Si lo viste, sígueme para más retos. Y si no, sígueme y aprende a verlos.",
+      "activa": true
+    },
+    {
+      "id": "b02",
+      "texto": "¿Lo resolviste? Cuéntamelo en los comentarios y sígueme para el próximo reto.",
+      "activa": true
+    },
+    {
+      "id": "b03",
+      "texto": "Sígueme: cada día hay un reto nuevo para entrenar tu visión.",
+      "activa": true
+    },
+    {
+      "id": "b04",
+      "texto": "Si lo sacaste, eres un crack. Si no, sígueme y el próximo lo sacas.",
+      "activa": true
+    },
+    {
+      "id": "b05",
+      "texto": "Comenta cuánto tardaste y sígueme para más mates como este.",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "b06",
+      "texto": "Guarda este video y sígueme: cada día un mate nuevo.",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "b07",
+      "texto": "¿Lo viste a tiempo? Dímelo en comentarios. Y sígueme para más.",
+      "activa": true
+    },
+    {
+      "id": "b08",
+      "texto": "Así se entrena el ojo táctico. Sígueme para el siguiente reto.",
+      "activa": true
+    },
+    {
+      "id": "b09",
+      "texto": "Si te gustó, sígueme. El próximo viene más difícil.",
+      "activa": true
+    },
+    {
+      "id": "b10",
+      "texto": "Comparte este reto con alguien que juegue ajedrez y sígueme para más.",
+      "activa": true
+    },
+    {
+      "id": "b11",
+      "texto": "Un reto al día y tu ajedrez cambia. Sígueme para no perderte ninguno.",
+      "activa": true
+    },
+    {
+      "id": "b12",
+      "texto": "Lo vieras o no, lo importante es entrenar. Sígueme para más retos.",
+      "activa": true
+    },
+    {
+      "id": "c13",
+      "texto": "¿Te atreverías a jugarla? Cuéntamelo y sígueme para más jugadas brillantes.",
+      "activa": true,
+      "tipos": [
+        "brillante"
+      ]
+    },
+    {
+      "id": "c14",
+      "texto": "Los finales ganan partidas. Sígueme y aprende uno nuevo.",
+      "activa": true,
+      "tipos": [
+        "final"
+      ]
+    },
+    {
+      "id": "c15",
+      "texto": "Así se castigan los errores. Sígueme para el siguiente reto.",
+      "activa": true,
+      "tipos": [
+        "ventaja"
+      ]
+    }
+  ],
+  "portada": [
+    {
+      "id": "b01",
+      "texto": "Casi nadie lo ve",
+      "activa": true
+    },
+    {
+      "id": "b02",
+      "texto": "¿Lo ves?",
+      "activa": true
+    },
+    {
+      "id": "b03",
+      "texto": "Solo para genios",
+      "activa": true
+    },
+    {
+      "id": "b04",
+      "texto": "Imposible verlo",
+      "activa": true
+    },
+    {
+      "id": "b05",
+      "texto": "¿Eres capaz?",
+      "activa": true
+    },
+    {
+      "id": "b06",
+      "texto": "Pocos lo ven",
+      "activa": true
+    },
+    {
+      "id": "b07",
+      "texto": "Mate oculto",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "b08",
+      "texto": "¿Te atreves?",
+      "activa": true
+    },
+    {
+      "id": "b09",
+      "texto": "Nadie lo vio",
+      "activa": true
+    },
+    {
+      "id": "b10",
+      "texto": "Jugada genial",
+      "activa": true
+    },
+    {
+      "id": "b11",
+      "texto": "Mate brillante",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "b12",
+      "texto": "¿Lo encuentras?",
+      "activa": true
+    },
+    {
+      "id": "b13",
+      "texto": "El mate secreto",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "b14",
+      "texto": "Solo {segundos} segundos",
+      "activa": true
+    },
+    {
+      "id": "b15",
+      "texto": "Piensa rápido",
+      "activa": true
+    },
+    {
+      "id": "c16",
+      "texto": "La jugada oculta",
+      "activa": true,
+      "tipos": [
+        "brillante"
+      ]
+    },
+    {
+      "id": "c17",
+      "texto": "¿Te atreves a jugarla?",
+      "activa": true,
+      "tipos": [
+        "brillante"
+      ]
+    },
+    {
+      "id": "c18",
+      "texto": "Parece un error",
+      "activa": true,
+      "tipos": [
+        "brillante"
+      ]
+    },
+    {
+      "id": "c19",
+      "texto": "¿Sabes ganarlo?",
+      "activa": true,
+      "tipos": [
+        "final"
+      ]
+    },
+    {
+      "id": "c20",
+      "texto": "Un solo camino",
+      "activa": true,
+      "tipos": [
+        "final"
+      ]
+    },
+    {
+      "id": "c21",
+      "texto": "Final de infarto",
+      "activa": true,
+      "tipos": [
+        "final"
+      ]
+    },
+    {
+      "id": "c22",
+      "texto": "Castiga el error",
+      "activa": true,
+      "tipos": [
+        "ventaja"
+      ]
+    },
+    {
+      "id": "c23",
+      "texto": "¿Cuál es la mejor?",
+      "activa": true,
+      "tipos": [
+        "ventaja"
+      ]
+    },
+    {
+      "id": "c24",
+      "texto": "Tu rival falló",
+      "activa": true,
+      "tipos": [
+        "ventaja"
+      ]
+    }
+  ],
+  "portada.estilo": [
+    {
+      "id": "caos",
+      "texto": "Caos (3D)",
+      "activa": true
+    },
+    {
+      "id": "ruta",
+      "texto": "Ruta (3D)",
+      "activa": false
+    },
+    {
+      "id": "lluvia",
+      "texto": "Lluvia (3D)",
+      "activa": false
+    },
+    {
+      "id": "zoom",
+      "texto": "Zoom",
+      "activa": false
+    },
+    {
+      "id": "rey",
+      "texto": "Pieza grande",
+      "activa": false
+    },
+    {
+      "id": "tablero",
+      "texto": "Tablero",
+      "activa": false
+    },
+    {
+      "id": "mitad",
+      "texto": "Mitad",
+      "activa": false
+    }
+  ],
+  "portada.pieza": [
+    {
+      "id": "rey",
+      "texto": "Rey",
+      "activa": true
+    },
+    {
+      "id": "dama",
+      "texto": "Dama",
+      "activa": true
+    },
+    {
+      "id": "torre",
+      "texto": "Torre",
+      "activa": true
+    },
+    {
+      "id": "caballo",
+      "texto": "Caballo",
+      "activa": true
+    },
+    {
+      "id": "alfil",
+      "texto": "Alfil",
+      "activa": true
+    }
+  ],
+  "portada.color": [
+    {
+      "id": "blancas",
+      "texto": "Blancas",
+      "activa": true
+    },
+    {
+      "id": "negras",
+      "texto": "Negras",
+      "activa": true
+    }
+  ],
+  "pista1": [
+    {
+      "id": "b01",
+      "texto": "¿LO VES?",
+      "activa": true
+    },
+    {
+      "id": "b02",
+      "texto": "PIENSA RÁPIDO",
+      "activa": true
+    },
+    {
+      "id": "b03",
+      "texto": "MIRA BIEN EL REY",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "b04",
+      "texto": "¿YA LO TIENES?",
+      "activa": true
+    },
+    {
+      "id": "b05",
+      "texto": "OBSERVA EL TABLERO",
+      "activa": true
+    },
+    {
+      "id": "b06",
+      "texto": "CONCÉNTRATE",
+      "activa": true
+    },
+    {
+      "id": "b07",
+      "texto": "¿DÓNDE ESTÁ EL MATE?",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "b08",
+      "texto": "BUSCA LA DEBILIDAD",
+      "activa": true
+    },
+    {
+      "id": "c09",
+      "texto": "MIRA TODO EL TABLERO",
+      "activa": true,
+      "tipos": [
+        "brillante",
+        "final",
+        "ventaja"
+      ]
+    },
+    {
+      "id": "c10",
+      "texto": "PIENSA EN GRANDE",
+      "activa": true,
+      "tipos": [
+        "brillante"
+      ]
+    },
+    {
+      "id": "c11",
+      "texto": "CADA TIEMPO CUENTA",
+      "activa": true,
+      "tipos": [
+        "final"
+      ]
+    },
+    {
+      "id": "c12",
+      "texto": "¿QUÉ QUEDÓ SUELTO?",
+      "activa": true,
+      "tipos": [
+        "ventaja"
+      ]
+    }
+  ],
+  "pista2.jaque": [
+    {
+      "id": "b01",
+      "texto": "BUSCA LOS JAQUES",
+      "activa": true
+    },
+    {
+      "id": "b02",
+      "texto": "EMPIEZA CON JAQUE",
+      "activa": true
+    },
+    {
+      "id": "b03",
+      "texto": "EL REY ESTÁ EXPUESTO",
+      "activa": true
+    },
+    {
+      "id": "b04",
+      "texto": "PRUEBA CON UN JAQUE",
+      "activa": true
+    }
+  ],
+  "pista2.captura": [
+    {
+      "id": "b01",
+      "texto": "MIRA LAS CAPTURAS",
+      "activa": true
+    },
+    {
+      "id": "b02",
+      "texto": "HAY ALGO QUE COMER",
+      "activa": true
+    },
+    {
+      "id": "b03",
+      "texto": "¿QUÉ PIEZA SOBRA?",
+      "activa": true
+    },
+    {
+      "id": "b04",
+      "texto": "QUITA AL DEFENSOR",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    }
+  ],
+  "pista2.tranquila": [
+    {
+      "id": "b01",
+      "texto": "NO TODO ES JAQUE",
+      "activa": true
+    },
+    {
+      "id": "b02",
+      "texto": "UNA JUGADA SILENCIOSA",
+      "activa": true
+    },
+    {
+      "id": "b03",
+      "texto": "PIENSA EN LA AMENAZA",
+      "activa": true
+    },
+    {
+      "id": "b04",
+      "texto": "SIN PRISA, SIN JAQUE",
+      "activa": true
+    }
+  ],
+  "pista3": [
+    {
+      "id": "b01",
+      "texto": "PISTA: {la_pieza} ES CLAVE",
+      "activa": true
+    },
+    {
+      "id": "b02",
+      "texto": "PISTA: USA {la_pieza}",
+      "activa": true
+    },
+    {
+      "id": "b03",
+      "texto": "PISTA: MIRA {la_pieza}",
+      "activa": true
+    },
+    {
+      "id": "b04",
+      "texto": "PISTA: {la_pieza} DECIDE",
+      "activa": true
+    }
+  ],
+  "pista3sac": [
+    {
+      "id": "b01",
+      "texto": "PISTA: HAY UN SACRIFICIO",
+      "activa": true
+    },
+    {
+      "id": "b02",
+      "texto": "PISTA: ENTREGA MATERIAL",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "b03",
+      "texto": "PISTA: SACRIFICA SIN MIEDO",
+      "activa": true
+    },
+    {
+      "id": "b04",
+      "texto": "PISTA: REGALA UNA PIEZA",
+      "activa": true
+    }
+  ],
+  "pista4": [
+    {
+      "id": "b01",
+      "texto": "¡ÚLTIMOS SEGUNDOS!",
+      "activa": true
+    },
+    {
+      "id": "b02",
+      "texto": "¡SE ACABA EL TIEMPO!",
+      "activa": true
+    },
+    {
+      "id": "b03",
+      "texto": "¡RÁPIDO!",
+      "activa": true
+    },
+    {
+      "id": "b04",
+      "texto": "¡TIEMPO CASI FUERA!",
+      "activa": true
+    },
+    {
+      "id": "b05",
+      "texto": "¡AHORA O NUNCA!",
+      "activa": true
+    }
+  ],
+  "arranque": [
+    {
+      "id": "b01",
+      "texto": "¿Lo viste?",
+      "activa": true
+    },
+    {
+      "id": "b02",
+      "texto": "¿Lo encontraste?",
+      "activa": true
+    },
+    {
+      "id": "b03",
+      "texto": "¡Tiempo!",
+      "activa": true
+    },
+    {
+      "id": "b04",
+      "texto": "Se acabó el tiempo.",
+      "activa": true
+    },
+    {
+      "id": "b05",
+      "texto": "¿Lo tienes?",
+      "activa": true
+    },
+    {
+      "id": "b06",
+      "texto": "Veamos la solución.",
+      "activa": true
+    },
+    {
+      "id": "b07",
+      "texto": "¿Lo sacaste?",
+      "activa": true
+    },
+    {
+      "id": "b08",
+      "texto": "Vamos con la solución.",
+      "activa": true
+    }
+  ],
+  "pri.jaqueDoble": [
+    {
+      "id": "b01",
+      "texto": "Empezamos con {jugada}, ¡jaque doble!",
+      "activa": true
+    },
+    {
+      "id": "b02",
+      "texto": "Arrancamos con {jugada}: ¡jaque doble!",
+      "activa": true
+    },
+    {
+      "id": "b03",
+      "texto": "La clave es {jugada}, ¡jaque doble y el rey sufre!",
+      "activa": true
+    },
+    {
+      "id": "b04",
+      "texto": "Todo empieza con {jugada}, ¡un jaque doble!",
+      "activa": true
+    }
+  ],
+  "pri.sacrificio": [
+    {
+      "id": "b01",
+      "texto": "La clave es {jugada}, ¡un sacrificio!",
+      "activa": true
+    },
+    {
+      "id": "b02",
+      "texto": "Empezamos con algo increíble: {jugada}. ¡Se entrega!",
+      "activa": true
+    },
+    {
+      "id": "b03",
+      "texto": "Primero {jugada}, ¡un regalo envenenado!",
+      "activa": true
+    },
+    {
+      "id": "b04",
+      "texto": "Todo empieza con {jugada}. ¡Sí, al sacrificio!",
+      "activa": true
+    },
+    {
+      "id": "b05",
+      "texto": "La jugada valiente: {jugada}, ¡sacrificio puro!",
+      "activa": true
+    }
+  ],
+  "pri.sacrificioDama": [
+    {
+      "id": "b01",
+      "texto": "La clave es {jugada}, ¡entregando la dama!",
+      "activa": true
+    },
+    {
+      "id": "b02",
+      "texto": "Empezamos con algo increíble: {jugada}, ¡sacrificando la dama!",
+      "activa": true
+    },
+    {
+      "id": "b03",
+      "texto": "Primero {jugada}. ¡Sí, la dama se entrega!",
+      "activa": true
+    }
+  ],
+  "pri.jaque": [
+    {
+      "id": "b01",
+      "texto": "Empezamos con {jugada}, ¡jaque!",
+      "activa": true
+    },
+    {
+      "id": "b02",
+      "texto": "La primera es {jugada}, con jaque.",
+      "activa": true
+    },
+    {
+      "id": "b03",
+      "texto": "Todo empieza con {jugada}, jaque.",
+      "activa": true
+    },
+    {
+      "id": "b04",
+      "texto": "Arrancamos fuerte: {jugada}, ¡jaque!",
+      "activa": true
+    },
+    {
+      "id": "b05",
+      "texto": "{Jugada}, jaque, y el rey ya no tiene paz.",
+      "activa": true
+    },
+    {
+      "id": "b06",
+      "texto": "Primero {jugada}, jaque al rey.",
+      "activa": true
+    }
+  ],
+  "pri.captura": [
+    {
+      "id": "b01",
+      "texto": "Empezamos con {jugada}, quitando una defensa.",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "b02",
+      "texto": "Primero {jugada}, eliminando al defensor.",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "b03",
+      "texto": "La clave es {jugada}, y la defensa se rompe.",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "b04",
+      "texto": "Arrancamos con {jugada}. ¡Fuera el defensor!",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "c05",
+      "texto": "Empezamos con {jugada}.",
+      "activa": true
+    },
+    {
+      "id": "c06",
+      "texto": "La clave es {jugada}, y cambia todo.",
+      "activa": true
+    },
+    {
+      "id": "c07",
+      "texto": "Primero {jugada}, sin dudarlo.",
+      "activa": true
+    }
+  ],
+  "pri.tranquila": [
+    {
+      "id": "b01",
+      "texto": "La clave es una jugada tranquila: {jugada}.",
+      "activa": true
+    },
+    {
+      "id": "b02",
+      "texto": "Sin jaque: {jugada}, y la amenaza es imparable.",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "b03",
+      "texto": "Empezamos con {jugada}, una jugada silenciosa pero letal.",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "b04",
+      "texto": "Primero {jugada}. No es jaque, pero no hay defensa.",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "c05",
+      "texto": "Empezamos con {jugada}, sin prisa.",
+      "activa": true
+    },
+    {
+      "id": "c06",
+      "texto": "La mejor es {jugada}, aunque no lo parezca.",
+      "activa": true
+    },
+    {
+      "id": "c07",
+      "texto": "Todo empieza con {jugada}.",
+      "activa": true
+    }
+  ],
+  "def.reyHuye": [
+    {
+      "id": "b01",
+      "texto": "El rey solo puede ir a {casilla}.",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "b02",
+      "texto": "El rey escapa a {casilla}, no hay otra.",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "b03",
+      "texto": "El rey huye a {casilla}.",
+      "activa": true
+    },
+    {
+      "id": "b04",
+      "texto": "Al rey solo le queda {casilla}.",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "b05",
+      "texto": "El rey se esconde en {casilla}.",
+      "activa": true
+    },
+    {
+      "id": "c06",
+      "texto": "El rey se va a {casilla}.",
+      "activa": true
+    }
+  ],
+  "def.capturaForzada": [
+    {
+      "id": "b01",
+      "texto": "{La_pieza} está obligad{o} a capturar.",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "b02",
+      "texto": "No hay elección: {jugada}.",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "b03",
+      "texto": "{La_pieza} acepta el regalo, no tiene opción.",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "b04",
+      "texto": "Las {rival} tienen que capturar: {jugada}.",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "c05",
+      "texto": "Las {rival} aceptan: {jugada}.",
+      "activa": true,
+      "tipos": [
+        "brillante",
+        "final",
+        "ventaja"
+      ]
+    },
+    {
+      "id": "c06",
+      "texto": "{La_pieza} captura: {jugada}.",
+      "activa": true,
+      "tipos": [
+        "brillante",
+        "final",
+        "ventaja"
+      ]
+    },
+    {
+      "id": "c07",
+      "texto": "Las {rival} toman el regalo: {jugada}.",
+      "activa": true,
+      "tipos": [
+        "brillante",
+        "final",
+        "ventaja"
+      ]
+    }
+  ],
+  "def.captura": [
+    {
+      "id": "b01",
+      "texto": "Las {rival} responden {jugada}.",
+      "activa": true
+    },
+    {
+      "id": "b02",
+      "texto": "La mejor defensa es {jugada}.",
+      "activa": true
+    },
+    {
+      "id": "b03",
+      "texto": "{Jugada}, intentando defenderse.",
+      "activa": true
+    }
+  ],
+  "def.tapa": [
+    {
+      "id": "b01",
+      "texto": "Las {rival} tapan con {jugada}.",
+      "activa": true
+    },
+    {
+      "id": "b02",
+      "texto": "Solo queda interponer: {jugada}.",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "b03",
+      "texto": "La única defensa es tapar: {jugada}.",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "c04",
+      "texto": "Las {rival} se cubren con {jugada}.",
+      "activa": true,
+      "tipos": [
+        "brillante",
+        "final",
+        "ventaja"
+      ]
+    }
+  ],
+  "def.otra": [
+    {
+      "id": "b01",
+      "texto": "Las {rival} juegan {jugada}.",
+      "activa": true
+    },
+    {
+      "id": "b02",
+      "texto": "La mejor defensa es {jugada}, pero no alcanza.",
+      "activa": true
+    },
+    {
+      "id": "b03",
+      "texto": "{Jugada}, defendiendo como pueden.",
+      "activa": true
+    },
+    {
+      "id": "b04",
+      "texto": "Las {rival} intentan {jugada}.",
+      "activa": true
+    }
+  ],
+  "int.jaqueDoble": [
+    {
+      "id": "b01",
+      "texto": "Y ahora {jugada}, ¡jaque doble!",
+      "activa": true
+    },
+    {
+      "id": "b02",
+      "texto": "Seguimos con {jugada}: ¡jaque doble, el rey no puede con todo!",
+      "activa": true
+    }
+  ],
+  "int.sacrificio": [
+    {
+      "id": "b01",
+      "texto": "Y ahora lo brillante: {jugada}, ¡un sacrificio!",
+      "activa": true
+    },
+    {
+      "id": "b02",
+      "texto": "Y aquí viene la joya: {jugada}. ¡Se entrega!",
+      "activa": true
+    },
+    {
+      "id": "b03",
+      "texto": "Ahora el golpe maestro: {jugada}, ¡al sacrificio!",
+      "activa": true
+    },
+    {
+      "id": "b04",
+      "texto": "Y lo más bonito: {jugada}, ¡un regalo envenenado!",
+      "activa": true
+    }
+  ],
+  "int.sacrificioDama": [
+    {
+      "id": "b01",
+      "texto": "Y ahora lo brillante: {jugada}, ¡entregando la dama!",
+      "activa": true
+    },
+    {
+      "id": "b02",
+      "texto": "Y aquí viene la joya: {jugada}, ¡sacrificando la dama!",
+      "activa": true
+    },
+    {
+      "id": "b03",
+      "texto": "Ahora el golpe maestro: {jugada}. ¡La dama se entrega!",
+      "activa": true
+    }
+  ],
+  "int.jaque": [
+    {
+      "id": "b01",
+      "texto": "Seguimos con {jugada}, ¡jaque!",
+      "activa": true
+    },
+    {
+      "id": "b02",
+      "texto": "Ahora {jugada}, otra vez jaque.",
+      "activa": true
+    },
+    {
+      "id": "b03",
+      "texto": "Y {jugada}, jaque, el cerco se cierra.",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "b04",
+      "texto": "Insistimos: {jugada}, ¡jaque!",
+      "activa": true
+    },
+    {
+      "id": "c05",
+      "texto": "Y ahora {jugada}, con jaque.",
+      "activa": true
+    }
+  ],
+  "int.captura": [
+    {
+      "id": "b01",
+      "texto": "Ahora {jugada}, y la defensa cae.",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "b02",
+      "texto": "Seguimos con {jugada}, limpiando el camino.",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "c03",
+      "texto": "Ahora {jugada}, y seguimos.",
+      "activa": true
+    },
+    {
+      "id": "c04",
+      "texto": "Y ahora {jugada}, que es la idea.",
+      "activa": true
+    }
+  ],
+  "int.tranquila": [
+    {
+      "id": "b01",
+      "texto": "Y ahora la jugada tranquila: {jugada}. No hay defensa.",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "b02",
+      "texto": "Ahora {jugada}, y el mate es imparable.",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "b03",
+      "texto": "Y {jugada}. Silenciosa, pero mortal.",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "c04",
+      "texto": "Y ahora {jugada}, la jugada precisa.",
+      "activa": true
+    },
+    {
+      "id": "c05",
+      "texto": "Seguimos con {jugada}, sin prisa.",
+      "activa": true
+    }
+  ],
+  "mate": [
+    {
+      "id": "b01",
+      "texto": "Y {jugada}, ¡jaque mate!",
+      "activa": true
+    },
+    {
+      "id": "b02",
+      "texto": "{Jugada}, y es jaque mate.",
+      "activa": true
+    },
+    {
+      "id": "b03",
+      "texto": "Y para terminar, {jugada}. ¡Mate!",
+      "activa": true
+    },
+    {
+      "id": "b04",
+      "texto": "Remata {jugada}: jaque mate.",
+      "activa": true
+    },
+    {
+      "id": "b05",
+      "texto": "Final: {jugada}, ¡mate!",
+      "activa": true
+    },
+    {
+      "id": "b06",
+      "texto": "Y {jugada}. Jaque mate, sin escapatoria.",
+      "activa": true
+    }
+  ],
+  "mateNombre": [
+    {
+      "id": "b01",
+      "texto": "Y {jugada}, jaque mate. El famoso {patron}.",
+      "activa": true
+    },
+    {
+      "id": "b02",
+      "texto": "{Jugada}, jaque mate. Esto es el {patron}, de manual.",
+      "activa": true
+    },
+    {
+      "id": "b03",
+      "texto": "Y {jugada}: ¡mate! El {patron}, un clásico.",
+      "activa": true
+    }
+  ],
+  "patron": [
+    {
+      "id": "smotheredMate",
+      "texto": "mate de la coz",
+      "activa": true
+    },
+    {
+      "id": "backRankMate",
+      "texto": "mate del pasillo",
+      "activa": true
+    },
+    {
+      "id": "arabianMate",
+      "texto": "mate árabe",
+      "activa": true
+    },
+    {
+      "id": "anastasiaMate",
+      "texto": "mate de Anastasia",
+      "activa": true
+    },
+    {
+      "id": "bodenMate",
+      "texto": "mate de Boden",
+      "activa": true
+    },
+    {
+      "id": "doubleBishopMate",
+      "texto": "mate de los dos alfiles",
+      "activa": true
+    },
+    {
+      "id": "dovetailMate",
+      "texto": "mate de la cola de golondrina",
+      "activa": true
+    },
+    {
+      "id": "hookMate",
+      "texto": "mate del anzuelo",
+      "activa": true
+    }
+  ],
+  "pub.titulo": [
+    {
+      "id": "b01",
+      "texto": "¿Puedes verlo en {segundos} segundos? Mate en {n} ♟️ #shorts",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "b02",
+      "texto": "Mate en {n}: casi nadie lo ve ♟️ #ajedrez #shorts",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "b03",
+      "texto": "{gancho} ♟️ #shorts",
+      "activa": true
+    },
+    {
+      "id": "b04",
+      "texto": "Reto de ajedrez: mate en {n} en {segundos} segundos #shorts",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "b05",
+      "texto": "Juegan {bando}, mate en {n}. ¿Lo ves? #ajedrez #shorts",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "b06",
+      "texto": "Mate en {n} que pocos encuentran ♟️ #shorts",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "b07",
+      "texto": "¿Lo resuelves? Mate en {n} con {bando} #shorts",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "c08",
+      "texto": "¿Ves la jugada brillante? ♟️ #ajedrez #shorts",
+      "activa": true,
+      "tipos": [
+        "brillante"
+      ]
+    },
+    {
+      "id": "c09",
+      "texto": "Una jugada brillante en {segundos} segundos ♟️ #shorts",
+      "activa": true,
+      "tipos": [
+        "brillante"
+      ]
+    },
+    {
+      "id": "c10",
+      "texto": "Juegan {bando}: encuentra la jugada genial #ajedrez #shorts",
+      "activa": true,
+      "tipos": [
+        "brillante"
+      ]
+    },
+    {
+      "id": "c11",
+      "texto": "¿Sabes ganar este final? ♟️ #ajedrez #shorts",
+      "activa": true,
+      "tipos": [
+        "final"
+      ]
+    },
+    {
+      "id": "c12",
+      "texto": "Final de ajedrez: juegan {bando} y ganan #shorts",
+      "activa": true,
+      "tipos": [
+        "final"
+      ]
+    },
+    {
+      "id": "c13",
+      "texto": "Gana este final en {segundos} segundos ♟️ #shorts",
+      "activa": true,
+      "tipos": [
+        "final"
+      ]
+    },
+    {
+      "id": "c14",
+      "texto": "¿Cómo logran ventaja las {bando}? ♟️ #ajedrez #shorts",
+      "activa": true,
+      "tipos": [
+        "ventaja"
+      ]
+    },
+    {
+      "id": "c15",
+      "texto": "Encuentra la mejor jugada en {segundos} segundos ♟️ #shorts",
+      "activa": true,
+      "tipos": [
+        "ventaja"
+      ]
+    },
+    {
+      "id": "c16",
+      "texto": "Castiga el error: juegan {bando} #ajedrez #shorts",
+      "activa": true,
+      "tipos": [
+        "ventaja"
+      ]
+    }
+  ],
+  "pub.descripcion": [
+    {
+      "id": "b01",
+      "texto": "{intro}\n\nLa solución está al final del video. {pregunta}\n\nUn reto de ajedrez nuevo cada día.\n\n{hashtags} #mateen{n} #shorts",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "c02",
+      "texto": "{intro}\n\nLa solución está al final del video. {pregunta}\n\nUn reto de ajedrez nuevo cada día.\n\n{hashtags} #jugadabrillante #shorts",
+      "activa": true,
+      "tipos": [
+        "brillante"
+      ]
+    },
+    {
+      "id": "c03",
+      "texto": "{intro}\n\nLa solución está al final del video. {pregunta}\n\nUn reto de ajedrez nuevo cada día.\n\n{hashtags} #finales #shorts",
+      "activa": true,
+      "tipos": [
+        "final"
+      ]
+    },
+    {
+      "id": "c04",
+      "texto": "{intro}\n\nLa solución está al final del video. {pregunta}\n\nUn reto de ajedrez nuevo cada día.\n\n{hashtags} #tactica #shorts",
+      "activa": true,
+      "tipos": [
+        "ventaja"
+      ]
+    }
+  ],
+  "pub.caption": [
+    {
+      "id": "b01",
+      "texto": "{gancho} ♟️\n\n{Bando} juegan, mate en {n}. {pregunta}\n\n{hashtags} #mateen{n}",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "c02",
+      "texto": "{gancho} ♟️\n\n{Bando} juegan: busca la jugada brillante. {pregunta}\n\n{hashtags} #jugadabrillante",
+      "activa": true,
+      "tipos": [
+        "brillante"
+      ]
+    },
+    {
+      "id": "c03",
+      "texto": "{gancho} ♟️\n\n{Bando} juegan y ganan este final. {pregunta}\n\n{hashtags} #finales",
+      "activa": true,
+      "tipos": [
+        "final"
+      ]
+    },
+    {
+      "id": "c04",
+      "texto": "{gancho} ♟️\n\n{Bando} juegan y logran ventaja. {pregunta}\n\n{hashtags} #tactica",
+      "activa": true,
+      "tipos": [
+        "ventaja"
+      ]
+    }
+  ],
+  "pub.pregunta": [
+    {
+      "id": "b01",
+      "texto": "¿Cuánto tardaste? Déjalo en los comentarios 👇",
+      "activa": true
+    },
+    {
+      "id": "b02",
+      "texto": "¿Lo viste antes de la solución? Cuéntamelo 👇",
+      "activa": true
+    },
+    {
+      "id": "b03",
+      "texto": "Comenta la primera jugada sin mirar la solución 👇",
+      "activa": true
+    },
+    {
+      "id": "b04",
+      "texto": "¿Lo sacaste en {segundos} segundos? 👇",
+      "activa": true
+    },
+    {
+      "id": "b05",
+      "texto": "Etiqueta a alguien que no lo vería 😏",
+      "activa": true
+    }
+  ],
+  "pub.hashtags": [
+    {
+      "id": "b01",
+      "texto": "#ajedrez #chess #puzzle #tacticas #reels",
+      "activa": true
+    },
+    {
+      "id": "b02",
+      "texto": "#ajedrez #chesspuzzle #ajedrezonline #jaquemate #reels",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "b03",
+      "texto": "#ajedrez #chess #mate #retodeajedrez #tactica",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "b04",
+      "texto": "#chess #ajedrez #chesstactics #puzzlesdeajedrez #viral",
+      "activa": true
+    }
+  ],
+  "pub.etiquetas": [
+    {
+      "id": "b01",
+      "texto": "ajedrez, chess, puzzle de ajedrez, mate en {n}, táctica, shorts",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "c02",
+      "texto": "ajedrez, chess, puzzle de ajedrez, jugada brillante, sacrificio, táctica, shorts",
+      "activa": true,
+      "tipos": [
+        "brillante"
+      ]
+    },
+    {
+      "id": "c03",
+      "texto": "ajedrez, chess, puzzle de ajedrez, finales de ajedrez, final, shorts",
+      "activa": true,
+      "tipos": [
+        "final"
+      ]
+    },
+    {
+      "id": "c04",
+      "texto": "ajedrez, chess, puzzle de ajedrez, táctica, mejor jugada, shorts",
+      "activa": true,
+      "tipos": [
+        "ventaja"
+      ]
+    }
+  ],
+  "remate": [
+    {
+      "id": "c01",
+      "texto": "JAQUE MATE",
+      "activa": true,
+      "tipos": [
+        "mate"
+      ]
+    },
+    {
+      "id": "c02",
+      "texto": "¡BRILLANTE!",
+      "activa": true,
+      "tipos": [
+        "brillante"
+      ]
+    },
+    {
+      "id": "c03",
+      "texto": "¡QUÉ JUGADA!",
+      "activa": true,
+      "tipos": [
+        "brillante"
+      ]
+    },
+    {
+      "id": "c04",
+      "texto": "FINAL GANADO",
+      "activa": true,
+      "tipos": [
+        "final"
+      ]
+    },
+    {
+      "id": "c05",
+      "texto": "¡CLARA VENTAJA!",
+      "activa": true,
+      "tipos": [
+        "ventaja"
+      ]
+    },
+    {
+      "id": "c06",
+      "texto": "¡VENTAJA!",
+      "activa": true,
+      "tipos": [
+        "ventaja"
+      ]
+    }
+  ],
+  "pista3tactica": [
+    {
+      "id": "c01",
+      "texto": "PISTA: BUSCA {tactica}",
+      "activa": true
+    },
+    {
+      "id": "c02",
+      "texto": "PISTA: HAY {tactica}",
+      "activa": true
+    }
+  ],
+  "fin.jaque": [
+    {
+      "id": "c01",
+      "texto": "Y {jugada}, jaque. La ventaja es clara.",
+      "activa": true
+    },
+    {
+      "id": "c02",
+      "texto": "Y {jugada}, ¡jaque! Una combinación brillante.",
+      "activa": true,
+      "tipos": [
+        "brillante"
+      ]
+    },
+    {
+      "id": "c03",
+      "texto": "Y {jugada}, jaque. Este final está ganado.",
+      "activa": true,
+      "tipos": [
+        "final"
+      ]
+    },
+    {
+      "id": "c04",
+      "texto": "{Jugada}, jaque, y ya no hay quien lo salve.",
+      "activa": true,
+      "tipos": [
+        "final"
+      ]
+    },
+    {
+      "id": "c05",
+      "texto": "Y {jugada}, jaque, y la posición es muy superior.",
+      "activa": true,
+      "tipos": [
+        "ventaja"
+      ]
+    },
+    {
+      "id": "c06",
+      "texto": "Remata {jugada}, con jaque y ventaja.",
+      "activa": true,
+      "tipos": [
+        "ventaja"
+      ]
+    }
+  ],
+  "fin.captura": [
+    {
+      "id": "c01",
+      "texto": "Y {jugada}. La ventaja es clara.",
+      "activa": true
+    },
+    {
+      "id": "c02",
+      "texto": "Y para terminar, {jugada}. Ahí estaba la idea.",
+      "activa": true
+    },
+    {
+      "id": "c03",
+      "texto": "Y {jugada}. Ahí se entiende la jugada brillante.",
+      "activa": true,
+      "tipos": [
+        "brillante"
+      ]
+    },
+    {
+      "id": "c04",
+      "texto": "Y {jugada}. El final está ganado.",
+      "activa": true,
+      "tipos": [
+        "final"
+      ]
+    },
+    {
+      "id": "c05",
+      "texto": "Y {jugada}, con ventaja para las {bando}.",
+      "activa": true,
+      "tipos": [
+        "ventaja"
+      ]
+    },
+    {
+      "id": "c06",
+      "texto": "Final de la línea: {jugada}, y las {bando} mandan.",
+      "activa": true,
+      "tipos": [
+        "ventaja"
+      ]
+    }
+  ],
+  "fin.tranquila": [
+    {
+      "id": "c01",
+      "texto": "Y {jugada}. La ventaja es clara.",
+      "activa": true
+    },
+    {
+      "id": "c02",
+      "texto": "Y para terminar, {jugada}, la más precisa.",
+      "activa": true
+    },
+    {
+      "id": "c03",
+      "texto": "Y {jugada}. Toda la combinación cobra sentido.",
+      "activa": true,
+      "tipos": [
+        "brillante"
+      ]
+    },
+    {
+      "id": "c04",
+      "texto": "Y {jugada}. El resto es cuestión de técnica.",
+      "activa": true,
+      "tipos": [
+        "final"
+      ]
+    },
+    {
+      "id": "c05",
+      "texto": "Y {jugada}: este final ya está ganado.",
+      "activa": true,
+      "tipos": [
+        "final"
+      ]
+    },
+    {
+      "id": "c06",
+      "texto": "Y {jugada}, y las {bando} quedan mucho mejor.",
+      "activa": true,
+      "tipos": [
+        "ventaja"
+      ]
+    }
+  ],
+  "finTactica": [
+    {
+      "id": "c01",
+      "texto": "Y {jugada}. La clave era {tactica}.",
+      "activa": true
+    },
+    {
+      "id": "c02",
+      "texto": "{Jugada}, con ventaja. Todo gracias a {tactica}.",
+      "activa": true
+    },
+    {
+      "id": "c03",
+      "texto": "Y {jugada}. ¿Lo viste? Era {tactica}.",
+      "activa": true
+    }
+  ],
+  "tactica": [
+    {
+      "id": "fork",
+      "texto": "un ataque doble",
+      "activa": true
+    },
+    {
+      "id": "skewer",
+      "texto": "una enfilada",
+      "activa": true
+    },
+    {
+      "id": "trappedPiece",
+      "texto": "una pieza atrapada",
+      "activa": true
+    },
+    {
+      "id": "discoveredAttack",
+      "texto": "un ataque a la descubierta",
+      "activa": true
+    },
+    {
+      "id": "deflection",
+      "texto": "una desviación",
+      "activa": true
+    },
+    {
+      "id": "attraction",
+      "texto": "una atracción",
+      "activa": true
+    },
+    {
+      "id": "interference",
+      "texto": "una interferencia",
+      "activa": true
+    },
+    {
+      "id": "capturingDefender",
+      "texto": "eliminar al defensor",
+      "activa": true
+    },
+    {
+      "id": "pin",
+      "texto": "una clavada",
+      "activa": true
+    },
+    {
+      "id": "xRayAttack",
+      "texto": "un ataque de rayos X",
+      "activa": true
+    },
+    {
+      "id": "clearance",
+      "texto": "un despeje",
+      "activa": true
+    },
+    {
+      "id": "zugzwang",
+      "texto": "un zugzwang",
+      "activa": true
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "id": "00003",
+  "idioma": "es",
+  "fen": "6bk/1p5p/p2q2p1/5p2/PpB1p3/1P4P1/4QP1P/6K1 w - - 0 30",
+  "titulo": "MATE EN 2",
+  "bando": "Juegan blancas",
+  "segundos": 10,
+  "gancho": "Este reto engaña a todos.",
+  "intro": "Mate en dos. Juegan blancas. Diez segundos en el reloj… ¡ya!",
+  "pistas": [
+    "¿YA LO TIENES?",
+    "EMPIEZA CON JAQUE",
+    "PISTA: LA DAMA DECIDE",
+    "¡ÚLTIMOS SEGUNDOS!"
+  ],
+  "pasos": [
+    {
+      "jugada": "Qb2+",
+      "texto": "¿Lo tienes? Arrancamos fuerte: dama b2, ¡jaque!",
+      "retraso": 2.02
+    },
+    {
+      "jugada": "Qd4",
+      "texto": "La única defensa es tapar: dama d4.",
+      "retraso": 1.9
+    },
+    {
+      "jugada": "Qxd4#",
+      "texto": "Final: dama por d4, ¡mate!",
+      "retraso": 0.74
+    }
+  ],
+  "cierre": "Si lo sacaste, eres un crack. Si no, sígueme y el próximo lo sacas.",
+  "portada": {
+    "texto": "¿Eres capaz?"
+  },
+  "origen": {
+    "fuente": "lichess",
+    "id": "bulko",
+    "rating": 1177,
+    "temas": [
+      "endgame",
+      "mate",
+      "mateIn2",
+      "short"
+    ]
+  }
+}

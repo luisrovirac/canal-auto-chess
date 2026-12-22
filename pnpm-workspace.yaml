@@ -1,0 +1,3 @@
+allowBuilds:
+  # esbuild funciona con su binario de plataforma; su postinstall no hace falta
+  esbuild: false
