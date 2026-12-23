@@ -1,15 +1,23 @@
 // Reglas de la cola de publicación. Las comparten publicar, cola y el panel, para que todos digan lo mismo.
 import fs from 'fs';
-import path from 'path';
-import { ROOT, COLA, leerJSON, escribirJSON, fechaLocal, fechaMasDias, momento } from './util.mjs';
+import { configBase, fechaLocal, fechaMasDias, momento } from './util.mjs';
+import { archivo, claves, dato, guardarDato, borrarDato } from './bd.mjs';
 
-export const archivoItem = (id) => path.join(COLA, `${id}.json`);
-export const leerItem = (id) => leerJSON(archivoItem(id));
-export const guardarItem = (item) => escribirJSON(archivoItem(item.id), item);
+// Todo esto se usa dentro de leer() o escribir() (bd.mjs): son los datos del usuario actual.
+export const leerItem = (id) => dato('cola', id);
+export const guardarItem = (item) => guardarDato('cola', item.id, item);
+export const borrarItem = (id) => borrarDato('cola', id);
+export const leerPuzzle = (id) => dato('retos', id);
+export const guardarPuzzle = (id, puzzle) => guardarDato('retos', id, puzzle);
+export const borrarPuzzle = (id) => borrarDato('retos', id);
+export const idsPuzzles = () => claves('retos');
+export function config() {
+  const { metaApiVersion, banco } = configBase(); // comunes a todos: se cambian en config/automatizacion.json
+  return { ...dato('ajustes', 'automatizacion'), metaApiVersion, banco };
+}
+export const guardarConfig = (cfg) => guardarDato('ajustes', 'automatizacion', cfg);
 export const leerCola = () =>
-  (fs.existsSync(COLA) ? fs.readdirSync(COLA) : [])
-    .filter((f) => f.endsWith('.json'))
-    .map((f) => leerJSON(path.join(COLA, f)))
+  claves('cola').map(leerItem)
     .sort((a, b) => a.publicarEn.localeCompare(b.publicarEn));
 
 // Sin configuración explícita, lo seguro: en pausa y con aprobación.
@@ -53,7 +61,7 @@ export function impedimento(item, cfg) {
   if (etapa(item) === 1) return 'está en la etapa 1: falta crear el video';
   if (item.necesitaRender) return 'tiene cambios sin aplicar: hay que regenerar el video';
   if (reglas(cfg).requiereAprobacion && !item.aprobado) return 'falta aprobarlo';
-  if (!fs.existsSync(path.join(ROOT, item.video))) return `falta el archivo ${item.video}`;
+  if (!fs.existsSync(archivo(item.video))) return `falta el archivo ${item.video}`;
   return null;
 }
 

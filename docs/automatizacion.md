@@ -1,5 +1,7 @@
 # Automatización: de Lichess a YouTube, Facebook e Instagram
 
+> **Versión multiusuario.** Los datos están en PostgreSQL y cada cuenta conecta sus servicios en el panel → **Mi cuenta**: donde esta guía diga «copia en `.env`», `pnpm auth:youtube` o `pnpm auth:meta`, hazlo allí (esos dos comandos ya no existen, y el cliente de Google es de tipo *Aplicación web*). Los comandos con retos necesitan `--usuario correo`. Despliegue y cron: [multiusuario.md](multiusuario.md).
+
 ```
 banco Lichess ──► generar (día anterior) ──► data/cola/<id>.json ──► publicar (cada 10 min) ──► YT · FB · IG
                    validar · plantillas · voz · render · portada          ▲

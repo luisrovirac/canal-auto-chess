@@ -6,6 +6,7 @@ import { vistaDefinir } from './definir.js';
 import { vistaPack } from './pack.js';
 import { tablero, visorTablero } from './tablero.js';
 import { elegirPortada, muestra } from './portadas.js';
+import { pintarEntrada, vistaCuenta, vistaUsuarios } from './cuenta.js';
 
 export const $ = (s) => document.querySelector(s);
 export function h(tag, attrs, ...hijos) {
@@ -32,6 +33,8 @@ const TRAZOS = {
   opciones: 'M4 6h16M4 12h10M4 18h7M18 15v6M15 18h6',
   metricas: 'M4 20V10M10 20V4M16 20v-7M21 20H3',
   ajustes: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4',
+  cuenta: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0',
+  usuarios: 'M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2 20a7 7 0 0114 0M16 4.5a3.5 3.5 0 010 6.5M18 14a7 7 0 014 6',
   tema: 'M12 3a9 9 0 109 9 7 7 0 01-9-9z',
 };
 function icono(n) {
@@ -68,6 +71,7 @@ const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 
 // ───────────────────────── estado y api ─────────────────────────
 export let E = null;
+let yo = null; // quién ha entrado
 let firma = '';
 let sucio = false; // hay cambios sin guardar en el formulario
 export const marcarSucio = (v) => { sucio = v; };
@@ -79,9 +83,10 @@ export async function pedir(metodo, ruta, cuerpo) {
   try {
     r = await fetch(`/api/${ruta}`, { method: metodo, headers: metodo === 'GET' ? {} : { 'X-Panel': '1', 'Content-Type': 'application/json' }, body: cuerpo && JSON.stringify(cuerpo) });
   } catch {
-    throw new Error('El panel no responde. ¿Sigue abierta la terminal con "pnpm panel"?');
+    throw new Error('El servidor no responde. Comprueba tu conexión.');
   }
-  const d = await r.json();
+  const d = await r.json().catch(() => ({ error: `El servidor no responde bien (error ${r.status}).` })); // p. ej. una página del túnel
+  if (r.status === 401 && d.error === 'Tienes que entrar' && yo) location.reload(); // la sesión caducó o se cerró
   if (!r.ok) throw new Error(d.error);
   return d;
 }
@@ -118,7 +123,7 @@ async function refrescar(pintarVista = true) {
     pintarTarea();
     const ocupado = sucio || $('#dialogo').open || $('#vista').contains(document.activeElement) && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || [...document.querySelectorAll('video')].some((v) => !v.paused);
     const vacia = !$('#vista').firstChild; // primera carga
-    if (pintarVista && cambio && !ocupado && (vacia || !['definir', 'pack', 'tipos'].includes(ruta()[0]))) pintar(); // en esas se perdería lo que se está escribiendo
+    if (pintarVista && cambio && !ocupado && (vacia || !['definir', 'pack', 'tipos', 'cuenta'].includes(ruta()[0]))) pintar(); // en esas se perdería lo que se está escribiendo
   } catch (e) {
     if (!sinConexion) avisar(e.message, '--error');
     sinConexion = true;
@@ -137,14 +142,14 @@ async function bucle() {
 }
 
 // ───────────────────────── menú, tareas y diálogos ─────────────────────────
-const SECCIONES = [['', 'inicio', 'Resumen'], ['definir', 'definir', 'Definir reto'], ['videos', 'videos', 'Videos'], ['tipos', 'tipos', 'Tipos de reto'], ['opciones', 'opciones', 'Opciones'], ['metricas', 'metricas', 'Métricas'], ['ajustes', 'ajustes', 'Ajustes']];
+const SECCIONES = [['', 'inicio', 'Resumen'], ['definir', 'definir', 'Definir reto'], ['videos', 'videos', 'Videos'], ['tipos', 'tipos', 'Tipos de reto'], ['opciones', 'opciones', 'Opciones'], ['metricas', 'metricas', 'Métricas'], ['ajustes', 'ajustes', 'Ajustes'], ['cuenta', 'cuenta', 'Mi cuenta'], ['usuarios', 'usuarios', 'Usuarios']];
 const ruta = () => location.hash.replace(/^#\/?/, '').split('/');
 function pintarMenu() {
   const [act] = ruta();
   const n = E.items.filter(sinRevisar).length;
   $('#menu').replaceChildren(
     h('div.marca', null, h('img', { src: '/icono.svg', alt: '' }), h('div', null, 'Panel del canal', h('small', null, 'Retos de ajedrez'))),
-    ...SECCIONES.map(([r, ico, t]) =>
+    ...SECCIONES.filter(([r]) => r !== 'usuarios' || yo.admin).map(([r, ico, t]) =>
       h('a', { href: `#/${r}`, title: t, 'aria-label': t, 'aria-current': r === (act === 'pack' ? 'videos' : act) ? 'page' : null }, icono(ico), h('span', null, t), r === 'videos' && n > 0 && h('span.tag.n', { style: color('--aviso'), title: `${n} sin revisar` }, n))),
     h('button.pie', {
       title: 'Cambiar tema', 'aria-label': 'Cambiar tema',
@@ -306,7 +311,7 @@ function avisoPublicacion() {
       }, 'Activar'));
   }
   return h('div.aviso', { style: color('--ok') },
-    h('div', null, h('b', null, 'Publicación activa. '), activas.map((x) => NOMBRE[x]).join(', '), '. Necesita que el cron esté funcionando en el servidor.'),
+    h('div', null, h('b', null, 'Publicación activa. '), activas.map((x) => NOMBRE[x]).join(', '), '. Los videos aprobados salen a su hora.'),
     h('button.b', { async onclick() { if (await hacer('PUT', 'config', { activa: false }, 'Publicación en pausa')) pintar(); } }, 'Pausar'));
 }
 
@@ -700,7 +705,7 @@ function vistaAjustes() {
   const horas = h('input', { value: c.horas.join(', ') });
   const aprob = h('input', { type: 'checkbox', checked: c.publicacion.requiereAprobacion });
   const plats = Object.fromEntries(Object.keys(NOMBRE).map((p) => [p, h('input', { type: 'checkbox', checked: c.plataformas[p] })]));
-  const COMO = { youtube: 'pnpm auth:youtube', facebook: 'pnpm auth:meta <token>', instagram: 'pnpm auth:meta <token>' };
+  const auto = { definir: h('input', { type: 'checkbox', checked: c.automatico.definir }), producir: h('input', { type: 'checkbox', checked: c.automatico.producir }) };
   const m = E.metricas;
   return [
     h('div.cab', null, h('h1', null, 'Ajustes')),
@@ -710,7 +715,7 @@ function vistaAjustes() {
       async onsubmit(e) {
         e.preventDefault();
         const r = await hacer('PUT', 'config', {
-          horas: horas.value.split(/[,\s]+/).filter(Boolean), requiereAprobacion: aprob.checked,
+          horas: horas.value.split(/[,\s]+/).filter(Boolean), requiereAprobacion: aprob.checked, automatico: { definir: auto.definir.checked, producir: auto.producir.checked },
           plataformas: Object.fromEntries(Object.entries(plats).map(([k, v]) => [k, v.checked])),
         }, 'Ajustes guardados');
         if (r) { sucio = false; pintar(); }
@@ -721,10 +726,13 @@ function vistaAjustes() {
     h('label.check', null, aprob, 'Publicar solo lo que yo apruebe'),
     h('div', null, h('b', { style: 'font-weight:500' }, 'Plataformas'), Object.entries(plats).map(([p, x]) => h('label.check', null, x, h('span', { style: 'min-width:80px' }, NOMBRE[p]),
       E.conexiones[p] ? etiqueta('Conectada', '--ok', '✓') : etiqueta('Sin conectar', '--aviso', '●'),
-      !E.conexiones[p] && h('code.mini', null, COMO[p])))),
+      !E.conexiones[p] && h('a.mini', { href: '#/cuenta' }, 'Conectar')))),
+    h('div', null, h('b', { style: 'font-weight:500' }, 'Automático'),
+      h('label.check', null, auto.definir, 'Definir cada día los retos de mañana (etapa 1, sin gastar nada)'),
+      h('label.check', null, auto.producir, 'Crear los videos de los retos que yo haya revisado (gasta voz de tu cuenta de ElevenLabs)')),
     h('div', null, h('button.b.pri', { type: 'submit' }, 'Guardar ajustes'))),
     h('section.tarjeta', null, h('h2', null, 'Otros servicios'),
-      h('div.fila', { style: 'padding:4px 0' }, h('span', { style: 'min-width:140px' }, 'Voz (ElevenLabs)'), E.conexiones.voz ? etiqueta('Conectada', '--ok', '✓') : etiqueta('Faltan las claves en .env', '--error', '!')),
+      h('div.fila', { style: 'padding:4px 0' }, h('span', { style: 'min-width:140px' }, 'Voz (ElevenLabs)'), E.conexiones.voz ? etiqueta('Conectada', '--ok', '✓') : [etiqueta('Sin conectar', '--error', '!'), h('a.mini', { href: '#/cuenta' }, 'Conectar')]),
       h('div.fila', { style: 'padding:4px 0' }, h('span', { style: 'min-width:140px' }, 'Métricas'), h('span.sec', null, m?.actualizado ? `actualizadas el ${new Date(m.actualizado).toLocaleString('es')}` : 'todavía sin datos'))),
   ];
 }
@@ -736,7 +744,7 @@ export async function pintar() {
   const [r, id] = ruta();
   let nodos;
   try {
-    nodos = r === 'videos' ? (id ? await vistaDetalle(id) : vistaVideos()) : r === 'metricas' ? vistaMetricas() : r === 'ajustes' ? vistaAjustes() : r === 'opciones' ? await vistaOpciones(id) : r === 'tipos' ? await vistaTipos() : r === 'definir' ? await vistaDefinir(id) : r === 'pack' ? vistaPack() : vistaResumen();
+    nodos = r === 'videos' ? (id ? await vistaDetalle(id) : vistaVideos()) : r === 'metricas' ? vistaMetricas() : r === 'ajustes' ? vistaAjustes() : r === 'opciones' ? await vistaOpciones(id) : r === 'tipos' ? await vistaTipos() : r === 'definir' ? await vistaDefinir(id) : r === 'pack' ? vistaPack() : r === 'cuenta' ? await vistaCuenta(id) : r === 'usuarios' ? await vistaUsuarios() : vistaResumen();
   } catch (e) {
     nodos = [h('div.tarjeta.vacio-msg', null, e.message, h('a.b', { href: '#/videos' }, 'Volver a Videos'))];
   }
@@ -747,6 +755,7 @@ export async function pintar() {
 
 let anterior = location.hash;
 addEventListener('hashchange', () => {
+  if (!yo) return pintarEntrada();
   if (location.hash === anterior) return;
   if (sucio && !confirm('Hay cambios sin guardar. ¿Salir sin guardarlos?')) {
     history.replaceState(null, '', anterior || '#/');
@@ -760,4 +769,11 @@ addEventListener('hashchange', () => {
   scrollTo(0, 0);
 });
 addEventListener('beforeunload', (e) => { if (sucio) e.preventDefault(); });
-bucle();
+try {
+  yo = await pedir('GET', 'yo');
+  if (ruta()[0] === 'registro') location.hash = '#/';
+  bucle();
+} catch (e) {
+  if (e.message === 'Tienes que entrar') pintarEntrada();
+  else $('#vista').replaceChildren(h('div.vacio-msg', null, e.message));
+}

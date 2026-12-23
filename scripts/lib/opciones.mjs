@@ -1,14 +1,11 @@
 // Opciones de los videos: ganchos, mensajes, portadas, frases de la solución, textos de publicación…
-// Los textos viven en config/opciones.json y se gestionan desde el panel (Opciones). Aquí solo está qué grupos hay
+// Cada usuario tiene los suyos (al crear la cuenta se copian de config/opciones.json) y los gestiona en el panel (Opciones). Aquí solo está qué grupos hay
 // y qué variables admite cada uno.
 // `tipos` en una opción: solo vale para esos tipos de reto. `elegir` en un grupo: se puede escoger al definir un reto.
 // Con {Variable} (inicial mayúscula) el valor sale con mayúscula.
-import path from 'path';
 import crypto from 'crypto';
-import { ROOT, leerJSON, escribirJSON } from './util.mjs';
+import { dato, guardarDato } from './bd.mjs';
 import { leerTipos } from './tipos.mjs';
-
-const ARCHIVO = path.join(ROOT, 'config', 'opciones.json');
 
 // Qué significa cada variable y el valor de muestra con el que se enseña en el panel.
 export const VARIABLES = {
@@ -93,15 +90,14 @@ export const vale = (o, tipo) => !o.tipos || o.tipos.includes(tipo);
 export const grupoDe = (clave) => GRUPOS.find((g) => g.clave === clave);
 
 export function leerOpciones() {
-  const o = leerJSON(ARCHIVO);
-  if (!o) throw new Error('Falta config/opciones.json');
+  const o = dato('ajustes', 'opciones');
+  if (!o) throw new Error('La cuenta no tiene opciones');
   return o;
 }
-export const guardarOpciones = (o) => escribirJSON(ARCHIVO, o);
+export const guardarOpciones = (o) => guardarDato('ajustes', 'opciones', o);
 // Estilos con pieza protagonista a elegir (los demás enseñan la posición). Tiene que coincidir con src/Portada.tsx.
 const CON_PIEZA = ['caos', 'ruta', 'lluvia', 'rey'];
-export function opcionesPortada() {
-  const o = leerOpciones();
+export function opcionesPortada(o = leerOpciones()) {
   const lista = (clave) => o[clave].map(({ id, texto }) => ({ id, texto }));
   return { estilos: lista('portada.estilo'), piezas: lista('portada.pieza'), colores: lista('portada.color'), conPieza: CON_PIEZA };
 }

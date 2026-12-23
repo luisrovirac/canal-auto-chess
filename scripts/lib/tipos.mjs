@@ -1,13 +1,11 @@
-// Tipos de reto (mate, jugada brillante, final, ventaja…). Se gestionan en el panel (Tipos) y viven en config/tipos.json.
+// Tipos de reto (mate, jugada brillante, final, ventaja…). Se gestionan en el panel (Tipos) y son de cada usuario (de partida, config/tipos.json).
 // Un tipo dice qué puzzles de Lichess le valen y con qué frecuencia sale. Sus frases son las opciones marcadas con él
-// (campo `tipos` de cada opción en config/opciones.json; sin ese campo, la opción vale para todos).
-import fs from 'fs';
-import path from 'path';
+// (campo `tipos` de cada opción; sin ese campo, la opción vale para todos).
 import crypto from 'crypto';
-import { ROOT, leerJSON, escribirJSON } from './util.mjs';
+import { claves, dato, guardarDato } from './bd.mjs';
 import { GRUPOS, leerOpciones, guardarOpciones, vale } from './opciones.mjs';
 
-const ARCHIVO = path.join(ROOT, 'config', 'tipos.json');
+const guardarTipos = (t) => guardarDato('ajustes', 'tipos', t);
 
 // Etiquetas de Lichess que se pueden pedir o excluir.
 export const TEMAS = {
@@ -22,8 +20,8 @@ export const TEMAS = {
 };
 
 export function leerTipos() {
-  const t = leerJSON(ARCHIVO);
-  if (!t?.length) throw new Error('Falta config/tipos.json');
+  const t = dato('ajustes', 'tipos');
+  if (!t?.length) throw new Error('La cuenta no tiene tipos de reto');
   return t;
 }
 // Los retos anteriores a los tipos no llevan el campo: son mates.
@@ -88,7 +86,7 @@ export function crearTipo(b) {
   const o = leerOpciones();
   for (const lista of Object.values(o)) for (const x of lista) if (x.tipos?.includes(base.id)) x.tipos.push(tipo.id);
   guardarOpciones(o);
-  escribirJSON(ARCHIVO, [...tipos, tipo]);
+  guardarTipos([...tipos, tipo]);
   return tipo;
 }
 export function editarTipo(id, b) {
@@ -97,7 +95,7 @@ export function editarTipo(id, b) {
   exigir(i >= 0, 'Ese tipo ya no existe');
   tipos[i] = revisarTipo(b, tipos[i], tipos);
   exigirActivo(tipos);
-  escribirJSON(ARCHIVO, tipos);
+  guardarTipos(tipos);
   return tipos[i];
 }
 // Frases que solo usa este tipo: se van con él.
@@ -114,15 +112,14 @@ export function borrarTipo(id, usos) {
     for (const x of o[k]) if (x.tipos) x.tipos = x.tipos.filter((t) => t !== id);
   }
   guardarOpciones(o);
-  escribirJSON(ARCHIVO, quedan);
+  guardarTipos(quedan);
   return { borrado: id };
 }
 
 // Cuántos retos hay de cada tipo (en cualquier estado).
 export function usosPorTipo() {
   const n = {};
-  const dir = path.join(ROOT, 'puzzles');
-  for (const f of fs.readdirSync(dir)) if (/^\d+\.json$/.test(f)) { const t = idTipo(leerJSON(path.join(dir, f))); n[t] = (n[t] ?? 0) + 1; }
+  for (const id of claves('retos')) { const t = idTipo(dato('retos', id)); n[t] = (n[t] ?? 0) + 1; }
   return n;
 }
 export function tiposParaPanel() {

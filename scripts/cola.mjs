@@ -5,10 +5,14 @@
 //   pnpm cola vetar 12              → no se publicará (su hueco queda vacío)
 //   pnpm cola reactivar 12
 //   pnpm cola mover 12 2026-12-23 09:00
+//   Siempre con --usuario correo (o CANAL_USUARIO)
 //   pnpm cola todo                  → lista todo el historial
-import { config, momento, normalizarId } from './lib/util.mjs';
-import { leerCola, leerItem, guardarItem, revision, recalcularEstado, etapa, NOMBRE_REVISION } from './lib/cola.mjs';
+import { momento, normalizarId } from './lib/util.mjs';
+import { escribir } from './lib/bd.mjs';
+import { comandoDeUsuario } from './lib/cli.mjs';
+import { config, leerCola, leerItem, guardarItem, revision, recalcularEstado, etapa, NOMBRE_REVISION } from './lib/cola.mjs';
 
+await comandoDeUsuario(() => escribir(() => {
 const [accion, idArg, fecha, hora] = process.argv.slice(2).filter((a) => a !== '--');
 const id = normalizarId(idArg);
 const nombre = (i) => NOMBRE_REVISION[revision(i)];
@@ -36,3 +40,4 @@ if (['revisar', 'aprobar', 'vetar', 'reactivar', 'mover'].includes(accion)) {
   }
   if (!ver.length) console.log('Cola vacía.');
 }
+}));

@@ -20,8 +20,10 @@
     "producir": "node scripts/rehacer.mjs --revisados",
     "tarea": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/windows/tarea.ps1",
     "metricas": "node scripts/metricas.mjs",
-    "auth:youtube": "node scripts/auth-youtube.mjs",
-    "auth:meta": "node scripts/auth-meta.mjs"
+    "probar": "node --test pruebas/multiusuario.test.mjs",
+    "bd:preparar": "node scripts/bd-preparar.mjs",
+    "usuarios": "node scripts/usuarios.mjs",
+    "migrar": "node scripts/migrar.mjs"
   },
   "dependencies": {
     "@react-three/fiber": "^9.8.2",
@@ -32,6 +34,7 @@
     "@remotion/renderer": "^4.0.550",
     "@remotion/three": "^4.0.550",
     "chess.js": "^1.4.0",
+    "pg": "^8.23.1",
     "postprocessing": "^6.39.6",
     "react": "^19.3.1",
     "react-chessboard": "^5.12.4",

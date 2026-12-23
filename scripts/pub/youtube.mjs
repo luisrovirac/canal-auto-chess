@@ -1,11 +1,11 @@
 // Sube un Short a YouTube (Data API v3, subida resumible).
-// Necesita en .env: YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN (pnpm auth:youtube).
+// Con las claves del usuario actual: YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN (panel → Mi cuenta).
 import fs from 'fs';
-import path from 'path';
-import { ROOT, requerirEnv } from '../lib/util.mjs';
+import { archivo as enCarpeta } from '../lib/bd.mjs';
+import { requerir } from '../lib/credenciales.mjs';
 
 export async function tokenYouTube() {
-  const [id, secret, refresh] = requerirEnv('YT_CLIENT_ID', 'YT_CLIENT_SECRET', 'YT_REFRESH_TOKEN');
+  const [id, secret, refresh] = requerir('YT_CLIENT_ID', 'YT_CLIENT_SECRET', 'YT_REFRESH_TOKEN');
   const r = await fetch('https://oauth2.googleapis.com/token', {
     method: 'POST',
     body: new URLSearchParams({ client_id: id, client_secret: secret, refresh_token: refresh, grant_type: 'refresh_token' }),
@@ -17,7 +17,7 @@ export async function tokenYouTube() {
 
 export async function publicarYouTube(item, cfg, { privado } = {}) {
   const token = await tokenYouTube();
-  const video = fs.readFileSync(path.join(ROOT, item.video));
+  const video = fs.readFileSync(enCarpeta(item.video));
   const privacidad = privado ? 'private' : cfg.plataformas.youtube.privacidad;
   const meta = {
     snippet: {

@@ -1,15 +1,16 @@
 // Publica Reels en Instagram y en la página de Facebook (Graph API), subiendo el archivo local
 // (Instagram: si falla la subida directa, con un enlace temporal; ver alojar.mjs).
-// Necesita en .env: META_PAGE_ID, META_PAGE_TOKEN, IG_USER_ID (pnpm auth:meta).
+// Con las claves del usuario actual: META_PAGE_ID, META_PAGE_TOKEN, IG_USER_ID (panel → Mi cuenta).
 import fs from 'fs';
-import path from 'path';
-import { ROOT, requerirEnv, dormir, log } from '../lib/util.mjs';
+import { dormir, log } from '../lib/util.mjs';
+import { archivo as enCarpeta } from '../lib/bd.mjs';
+import { requerir } from '../lib/credenciales.mjs';
 import { alojarTemporal } from './alojar.mjs';
 
 const G = (cfg) => `https://graph.facebook.com/${cfg.metaApiVersion}`;
 
 export async function graph(cfg, metodo, ruta, params = {}, cuerpo) {
-  const [token] = requerirEnv('META_PAGE_TOKEN');
+  const [token] = requerir('META_PAGE_TOKEN');
   const url = new URL(`${G(cfg)}/${ruta}`);
   const qs = new URLSearchParams({ ...params, access_token: token });
   let r;
@@ -24,7 +25,7 @@ export async function graph(cfg, metodo, ruta, params = {}, cuerpo) {
 }
 
 async function subirBytes(urlSubida, archivo) {
-  const [token] = requerirEnv('META_PAGE_TOKEN');
+  const [token] = requerir('META_PAGE_TOKEN');
   const datos = fs.readFileSync(archivo);
   const r = await fetch(urlSubida, {
     method: 'POST',
@@ -37,9 +38,9 @@ async function subirBytes(urlSubida, archivo) {
 
 // Sube la portada como foto NO publicada de la página para obtener una URL pública (Instagram exige cover_url).
 async function urlPortadaTemporal(cfg, item) {
-  const [page] = requerirEnv('META_PAGE_ID');
+  const [page] = requerir('META_PAGE_ID');
   const form = new FormData();
-  form.append('source', new Blob([fs.readFileSync(path.join(ROOT, item.portada))], { type: 'image/png' }), 'portada.png');
+  form.append('source', new Blob([fs.readFileSync(enCarpeta(item.portada))], { type: 'image/png' }), 'portada.png');
   form.append('published', 'false');
   const { id } = await graph(cfg, 'POST', `${page}/photos`, {}, form);
   const { images } = await graph(cfg, 'GET', id, { fields: 'images' });
@@ -48,7 +49,7 @@ async function urlPortadaTemporal(cfg, item) {
 
 // Crea el contenedor del Reel y espera a que Instagram lo procese (hasta 10 min). No publica.
 async function contenedorInstagram(item, cfg, portada, videoUrl) {
-  const [ig] = requerirEnv('IG_USER_ID');
+  const [ig] = requerir('IG_USER_ID');
   const { id: cont, uri } = await graph(cfg, 'POST', `${ig}/media`, {
     media_type: 'REELS',
     ...(videoUrl ? { video_url: videoUrl } : { upload_type: 'resumable' }),
@@ -58,7 +59,7 @@ async function contenedorInstagram(item, cfg, portada, videoUrl) {
   });
   if (!videoUrl) {
     try {
-      await subirBytes(uri ?? `https://rupload.facebook.com/ig-api-upload/${cfg.metaApiVersion}/${cont}`, path.join(ROOT, item.video));
+      await subirBytes(uri ?? `https://rupload.facebook.com/ig-api-upload/${cfg.metaApiVersion}/${cont}`, enCarpeta(item.video));
     } catch (e) {
       throw Object.assign(e, { subidaDirecta: true });
     }
@@ -95,7 +96,7 @@ export async function prepararInstagram(item, cfg, { videoUrl } = {}) {
       if (!e.subidaDirecta) throw e;
       log(`  (instagram: falló la subida directa, se usa un enlace temporal: ${e.message})`);
     }
-    alojado = await alojarTemporal(path.join(ROOT, item.video));
+    alojado = await alojarTemporal(enCarpeta(item.video));
     return { cont: await contenedorInstagram(item, cfg, portada, alojado.url), via: 'enlace temporal', limpiar };
   } catch (e) {
     await limpiar();
@@ -104,7 +105,7 @@ export async function prepararInstagram(item, cfg, { videoUrl } = {}) {
 }
 
 export async function publicarInstagram(item, cfg, { videoUrl } = {}) {
-  const [ig] = requerirEnv('IG_USER_ID');
+  const [ig] = requerir('IG_USER_ID');
   const { cont, limpiar } = await prepararInstagram(item, cfg, { videoUrl });
   try {
     const { id } = await graph(cfg, 'POST', `${ig}/media_publish`, { creation_id: cont });
@@ -116,9 +117,9 @@ export async function publicarInstagram(item, cfg, { videoUrl } = {}) {
 }
 
 export async function publicarFacebook(item, cfg) {
-  const [page] = requerirEnv('META_PAGE_ID');
+  const [page] = requerir('META_PAGE_ID');
   const { video_id, upload_url } = await graph(cfg, 'POST', `${page}/video_reels`, { upload_phase: 'start' });
-  await subirBytes(upload_url ?? `https://rupload.facebook.com/video-upload/${cfg.metaApiVersion}/${video_id}`, path.join(ROOT, item.video));
+  await subirBytes(upload_url ?? `https://rupload.facebook.com/video-upload/${cfg.metaApiVersion}/${video_id}`, enCarpeta(item.video));
   await graph(cfg, 'POST', `${page}/video_reels`, {
     upload_phase: 'finish',
     video_id,
@@ -128,7 +129,7 @@ export async function publicarFacebook(item, cfg) {
   // portada (opcional; si Meta no la acepta para Reels, se queda el fotograma automático)
   try {
     const form = new FormData();
-    form.append('source', new Blob([fs.readFileSync(path.join(ROOT, item.portada))], { type: 'image/png' }), 'portada.png');
+    form.append('source', new Blob([fs.readFileSync(enCarpeta(item.portada))], { type: 'image/png' }), 'portada.png');
     form.append('is_preferred', 'true');
     await graph(cfg, 'POST', `${video_id}/thumbnails`, {}, form);
   } catch (e) {

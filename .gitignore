@@ -29,3 +29,6 @@ client_secret*.json
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# docs
+docs/despliegueServer.md

@@ -329,3 +329,8 @@ a.b.pri:hover { background: var(--primario); filter: brightness(1.1); }
   #lista nav { flex-direction: row; }
   #lista a { width: 220px; }
 }
+
+/* entrar y registrarse */
+body.fuera main { display: grid; place-items: center; padding: 24px 16px; }
+.entrada { width: min(380px, 100%); }
+.entrada h1 { font-size: 20px; }

@@ -1,7 +1,6 @@
-// Panel del canal: definir retos (etapa 1), crear sus videos (etapa 2), revisarlos, editarlos y aprobarlos,
-// gestionar las opciones (ganchos, mensajes, portadas…) y ver días cubiertos y métricas.
-//   pnpm panel                → http://localhost:4600 (solo este equipo)
-//   PANEL_HOST=0.0.0.0 PANEL_CLAVE=... pnpm panel   → accesible en la red local, con contraseña
+// Panel del canal, para varios usuarios: cada uno define sus retos (etapa 1), crea sus videos (etapa 2), los revisa y aprueba,
+// gestiona sus opciones y conecta sus redes. Nadie ve los datos de otro: ver scripts/lib/bd.mjs y bd/esquema.sql.
+//   pnpm panel   → http://localhost:4600. Hacia fuera, detrás de un túnel o proxy con HTTPS y URL_PUBLICA en .env.
 // No publica nada: solo cambia la cola y la configuración. Quien publica es scripts/publicar.mjs.
 import fs from 'fs';
 import http from 'http';
@@ -10,22 +9,25 @@ import crypto from 'crypto';
 import readline from 'readline';
 import { spawn } from 'child_process';
 import { Chess } from 'chess.js';
-import { ROOT, DATA, OUT, cargarEnv, config, leerJSON, escribirJSON, momento, conCandado } from '../scripts/lib/util.mjs';
-import { leerCola, leerItem, guardarItem, archivoItem, reglas, revision, etapa, atrasado, impedimento, impedimentoProducir, quitarVistoBueno, cobertura, siguienteHueco, planReprogramar, recalcularEstado, publicadoEnAlguna } from '../scripts/lib/cola.mjs';
-import { abrirBanco, archivoPuzzle, comprobar, definir, redefinir } from '../scripts/lib/definir.mjs';
+import { ROOT, cargarEnv, leerJSON, escribirJSON, momento } from '../scripts/lib/util.mjs';
+import { alConfirmar, alDeshacer, archivo, clavesPuestas, comprobarBd, conUsuario, dato, escribir, leer, publicandoAhora, usuario } from '../scripts/lib/bd.mjs';
+import { comprobarMaestra, guardarCredenciales } from '../scripts/lib/credenciales.mjs';
+import * as cuentas from '../scripts/lib/usuarios.mjs';
+import { conectarMeta, terminarYouTube, urlYouTube } from '../scripts/pub/conectar.mjs';
+import { config, guardarConfig as escribirConfig, leerCola, leerItem, guardarItem, borrarItem, leerPuzzle, guardarPuzzle, borrarPuzzle, reglas, revision, etapa, atrasado, impedimento, impedimentoProducir, quitarVistoBueno, cobertura, siguienteHueco, planReprogramar, recalcularEstado, publicadoEnAlguna } from '../scripts/lib/cola.mjs';
+import { BANCO, abrirBanco, comprobar, definir, redefinir } from '../scripts/lib/definir.mjs';
 import { analizarPuzzle, avisosPuzzle, matesDe } from '../scripts/lib/narrar.mjs';
 import { abrirPlantillas, sugerencias } from '../scripts/lib/plantillas.mjs';
 import { opcionesParaPanel, crearOpcion, editarOpcion, borrarOpcion, opcionesPortada, resolverEleccion } from '../scripts/lib/opciones.mjs';
-
 import { leerTipos, buscarTipo, idTipo, encaja, revisarTipo, crearTipo, editarTipo, borrarTipo, usosPorTipo, tiposParaPanel } from '../scripts/lib/tipos.mjs';
 
-const ENTORNO = { ...process.env }; // las tareas leen .env por su cuenta: así usan siempre los tokens más recientes
 cargarEnv();
 const PUERTO = +(process.env.PANEL_PUERTO || 4600);
 const HOST = process.env.PANEL_HOST || '127.0.0.1';
-const CLAVE = process.env.PANEL_CLAVE;
-const LOCAL = ['127.0.0.1', 'localhost'].includes(HOST);
-if (!LOCAL && !CLAVE) throw new Error('Para abrir el panel a la red define también PANEL_CLAVE en .env');
+const URL_PUBLICA = (process.env.URL_PUBLICA || `http://localhost:${PUERTO}`).replace(/\/+$/, '');
+const SEGURO = URL_PUBLICA.startsWith('https://');
+comprobarMaestra();
+await comprobarBd();
 
 const WEB = path.join(import.meta.dirname, 'web');
 const PLATAFORMAS = ['youtube', 'facebook', 'instagram'];
@@ -37,27 +39,38 @@ class ErrorHttp extends Error {
 const exigir = (cond, mensaje, codigo = 400) => { if (!cond) throw new ErrorHttp(codigo, mensaje); };
 
 // ───────────────────────── tareas ─────────────────────────
-// Varios carriles, cada uno de uno en uno: definir retos (rápido) no espera a que acabe un render.
+// Cada usuario tiene varios carriles, cada uno de uno en uno: definir retos (rápido) no espera a que acabe un render.
+// Entre todos, como mucho PROCESOS a la vez; el render, además, va de uno en uno (candado `render`).
+const PROCESOS = 4;
 const tareas = [];
 let numTarea = 0;
 const viva = (t) => ['espera', 'marcha'].includes(t.estado);
-const trabajando = (id) => tareas.some((t) => viva(t) && t.ids.includes(id));
+const misTareas = () => tareas.filter((t) => t.uid === usuario());
+const trabajando = (id) => misTareas().some((t) => viva(t) && t.ids.includes(id));
 function encolar(nombre, script, args, ids = [], carril = 'video') {
   const ocupado = ids.find(trabajando);
   exigir(!ocupado, `${ocupado} ya se está procesando`, 409);
-  const t = { n: ++numTarea, nombre, script, args, ids, carril, estado: 'espera', log: [] };
+  const mias = misTareas();
+  exigir(mias.filter(viva).length < 10, 'Tienes demasiadas tareas en espera: deja que termine alguna', 429);
+  const t = { n: ++numTarea, uid: usuario(), nombre, script, args, ids, carril, estado: 'espera', lista: false, log: [] };
   tareas.push(t);
-  while (tareas.length > 20 && !viva(tareas[0])) tareas.shift();
-  avanzar(carril);
+  const quitar = (x) => tareas.splice(tareas.indexOf(x), 1);
+  for (const x of mias.filter((y) => !viva(y)).slice(0, Math.max(0, mias.length - 19))) quitar(x);
+  // no empieza hasta que los datos estén guardados: lee la base de datos desde otro proceso
+  alConfirmar(() => { t.lista = true; avanzar(); });
+  alDeshacer(() => quitar(t));
   return t;
 }
-function avanzar(carril) {
-  if (tareas.some((t) => t.carril === carril && t.estado === 'marcha')) return;
-  const t = tareas.find((x) => x.carril === carril && x.estado === 'espera');
+function avanzar() {
+  const enMarcha = tareas.filter((t) => t.estado === 'marcha');
+  if (enMarcha.length >= PROCESOS) return;
+  // primero, quien menos tareas tiene en marcha: nadie acapara el servidor
+  const suyas = (t) => enMarcha.filter((x) => x.uid === t.uid);
+  const t = tareas.filter((x) => x.estado === 'espera' && x.lista && !suyas(x).some((y) => y.carril === x.carril)).sort((a, b) => suyas(a).length - suyas(b).length || a.n - b.n)[0];
   if (!t) return;
   t.estado = 'marcha';
   t.desde = Date.now();
-  const p = spawn(process.execPath, [path.join(ROOT, 'scripts', t.script), ...t.args], { cwd: ROOT, env: ENTORNO, windowsHide: true });
+  const p = spawn(process.execPath, [path.join(ROOT, 'scripts', t.script), ...t.args], { cwd: ROOT, env: { ...process.env, CANAL_USUARIO: t.uid }, windowsHide: true });
   const anotar = (d) => { t.log.push(...String(d).split(/\r?\n/).filter((l) => l.trim())); t.log = t.log.slice(-200); };
   p.stdout.on('data', anotar);
   p.stderr.on('data', anotar);
@@ -67,10 +80,11 @@ function avanzar(carril) {
     cerrada = true;
     t.estado = ok ? 'lista' : 'error';
     t.hasta = Date.now();
-    avanzar(carril);
+    avanzar();
   };
   p.on('error', (e) => { anotar(e.message); fin(false); });
   p.on('close', (c) => fin(c === 0));
+  avanzar(); // quizá quepa otra
 }
 
 // ───────────────────────── validación ─────────────────────────
@@ -89,16 +103,11 @@ function texto(v, nombre, max, { vacio = false } = {}) {
   return s;
 }
 
-const candadoActivo = (nombre) => {
-  const { pid } = leerJSON(path.join(DATA, `${nombre}.lock`), {});
-  if (!pid) return false;
-  try { process.kill(pid, 0); return true; } catch { return false; }
-};
 function itemEditable(id) {
   exigir(esId(id), 'Id no válido');
   const item = leerItem(id);
   exigir(item, `No existe el video ${id}`, 404);
-  exigir(!candadoActivo('publicar'), 'Se está publicando un video ahora mismo. Prueba en unos minutos.', 409);
+  exigir(!publicandoAhora(), 'Se está publicando un video ahora mismo. Prueba en unos minutos.', 409);
   return item;
 }
 function exigirHuecoLibre(fecha, hora, menos) {
@@ -110,23 +119,19 @@ function exigirHuecoLibre(fecha, hora, menos) {
 
 // ───────────────────────── datos ─────────────────────────
 const conexiones = () => {
-  const env = { ...ENTORNO };
-  const f = path.join(ROOT, '.env');
-  for (const l of fs.existsSync(f) ? fs.readFileSync(f, 'utf8').split(/\r?\n/) : []) {
-    const m = l.match(/^([A-Z0-9_]+)=(.*)$/);
-    if (m) env[m[1]] ??= m[2].trim();
-  }
+  const c = clavesPuestas();
+  const todas = (...k) => k.every((x) => c.has(x));
   return {
-    youtube: !!(env.YT_CLIENT_ID && env.YT_CLIENT_SECRET && env.YT_REFRESH_TOKEN),
-    facebook: !!(env.META_PAGE_ID && env.META_PAGE_TOKEN),
-    instagram: !!(env.META_PAGE_TOKEN && env.IG_USER_ID),
-    voz: !!(env.ELEVENLABS_API_KEY && env.ELEVENLABS_VOICE_ID),
+    youtube: todas('YT_CLIENT_ID', 'YT_CLIENT_SECRET', 'YT_REFRESH_TOKEN'),
+    facebook: todas('META_PAGE_ID', 'META_PAGE_TOKEN'),
+    instagram: todas('META_PAGE_TOKEN', 'IG_USER_ID'),
+    voz: todas('ELEVENLABS_API_KEY', 'ELEVENLABS_VOICE_ID'),
   };
 };
-const version = (rel) => { try { return Math.round(fs.statSync(path.join(ROOT, rel)).mtimeMs); } catch { return 0; } };
+const version = (rel) => { try { return Math.round(fs.statSync(archivo(rel)).mtimeMs); } catch { return 0; } };
 
 function resumenItem(i, cfg, tipos = leerTipos()) {
-  const p = leerJSON(archivoPuzzle(i.id), {});
+  const p = leerPuzzle(i.id) ?? {};
   const n = p.pasos ? matesDe(p) : null;
   const tipo = idTipo(p);
   const tipoNombre = tipos.find((t) => t.id === tipo)?.nombre ?? tipo;
@@ -161,10 +166,10 @@ function estado() {
     cobertura: cobertura(cola, cfg),
     siguienteHueco: siguienteHueco(cola, cfg),
     reprogramar: planReprogramar(cola, cfg),
-    config: { publicacion: reglas(cfg), horas: cfg.horas, banco: cfg.banco, plataformas: Object.fromEntries(PLATAFORMAS.map((p) => [p, !!cfg.plataformas[p]?.activa])) },
+    config: { automatico: { definir: false, producir: false, ...cfg.automatico }, publicacion: reglas(cfg), horas: cfg.horas, banco: cfg.banco, plataformas: Object.fromEntries(PLATAFORMAS.map((p) => [p, !!cfg.plataformas[p]?.activa])) },
     conexiones: conexiones(),
-    metricas: leerJSON(path.join(DATA, 'metricas.json'), null),
-    tareas: tareas.map(({ n, nombre, ids, estado, desde, hasta, log }) => ({ n, nombre, ids, estado, desde, hasta, log: log.slice(-40) })),
+    metricas: dato('ajustes', 'metricas') ?? null,
+    tareas: misTareas().map(({ n, nombre, ids, estado, desde, hasta, log }) => ({ n, nombre, ids, estado, desde, hasta, log: log.slice(-40) })),
   };
 }
 
@@ -172,7 +177,7 @@ function detalle(id) {
   exigir(esId(id), 'Id no válido');
   const item = leerItem(id);
   exigir(item, `No existe el video ${id}`, 404);
-  const puzzle = leerJSON(archivoPuzzle(id), null);
+  const puzzle = leerPuzzle(id) ?? null;
   const r = { item: resumenItem(item, config()), puzzle, avisos: [], posiciones: [], sugerencias: null, portadas: opcionesPortada() };
   if (!puzzle) return r;
   try {
@@ -288,24 +293,24 @@ function exigirRetoEditable(item) {
   exigir(!publicadoEnAlguna(item), 'Ya está publicado: solo se pueden cambiar los textos de las plataformas pendientes', 409);
   exigir(!trabajando(item.id), 'Se está creando el video: espera a que termine', 409);
 }
-const archivosPrueba = (id) => ['json', 'png'].map((x) => path.join(OUT, `prueba-${id}.${x}`));
+const archivosPrueba = (id) => ['json', 'png'].map((x) => archivo('out', `prueba-${id}.${x}`));
 function borrarPrueba(id) { for (const f of archivosPrueba(id)) fs.rmSync(f, { force: true }); }
 // Portada de prueba con lo que hay en el formulario, aunque no esté guardado.
 function probarPortada(id, b) {
   const item = itemEditable(id);
-  const antes = leerJSON(archivoPuzzle(id));
-  exigir(antes, `Falta puzzles/${id}.json`, 404);
+  const antes = leerPuzzle(id);
+  exigir(antes, `Faltan los datos del reto ${id}`, 404);
   const puzzle = b.puzzle ? aplicarFormulario(antes, b.puzzle) : antes;
   const nombre = `Probar la portada de ${item.id}`;
-  exigir(!tareas.some((t) => viva(t) && t.nombre === nombre), 'Ya se está creando una prueba de esta portada', 409);
+  exigir(!misTareas().some((t) => viva(t) && t.nombre === nombre), 'Ya se está creando una prueba de esta portada', 409);
   escribirJSON(archivosPrueba(id)[0], puzzle);
   return { tarea: encolar(nombre, 'muestras.mjs', ['--prueba', id], [], 'portada').n }; // sin ids: no bloquea la edición
 }
 // Guarda un reto cambiado: en la etapa 1 vuelve a "sin revisar"; en la 2, además, hay que regenerar el video.
 function guardarReto(item, puzzle) {
-  escribirJSON(archivoPuzzle(item.id), puzzle);
+  guardarPuzzle(item.id, puzzle);
   if (!igual(leerJSON(archivosPrueba(item.id)[0], null), puzzle)) borrarPrueba(item.id);
-  if (etapa(item) === 1) fs.rmSync(path.join(ROOT, item.portada), { force: true }); // la muestra ya no vale
+  if (etapa(item) === 1) fs.rmSync(archivo(item.portada), { force: true }); // la muestra ya no vale
   else item.necesitaRender = true;
 }
 function marcarEditado(item) {
@@ -316,39 +321,39 @@ function marcarEditado(item) {
 
 // Guarda el formulario: reto y/o textos de publicación.
 async function editar(id, b) {
-  let item = itemEditable(id);
-  let puzzle = null;
-  let comprobacion;
-  let cambiaPosicion = false;
-  if (b.puzzle) {
-    const antes = leerJSON(archivoPuzzle(id));
-    exigir(antes, `Falta puzzles/${id}.json`, 404);
-    puzzle = aplicarFormulario(antes, b.puzzle);
-    if (igual(puzzle, antes)) puzzle = null;
-    else {
-      exigirRetoEditable(item);
-      const sol = puzzle.pasos.map((p) => p.jugada);
-      cambiaPosicion = puzzle.fen !== antes.fen || !igual(sol, antes.pasos.map((p) => p.jugada));
-      if (cambiaPosicion) comprobacion = await comprobarSolucion(puzzle.fen, sol, idTipo(puzzle));
-      item = itemEditable(id); // la comprobación tarda: volver a mirar
-      exigirRetoEditable(item);
+  const revisar = () => {
+    const item = itemEditable(id);
+    if (!b.puzzle) return { item };
+    const antes = leerPuzzle(id);
+    exigir(antes, `Faltan los datos del reto ${id}`, 404);
+    const puzzle = aplicarFormulario(antes, b.puzzle);
+    if (igual(puzzle, antes)) return { item };
+    exigirRetoEditable(item);
+    const sol = puzzle.pasos.map((p) => p.jugada);
+    return { item, puzzle, sol, cambiaPosicion: puzzle.fen !== antes.fen || !igual(sol, antes.pasos.map((p) => p.jugada)) };
+  };
+  // la comprobación tarda: se hace sin bloquear y luego se vuelve a mirar todo
+  const previo = await leer(revisar);
+  const comprobacion = previo.cambiaPosicion ? await comprobarSolucion(previo.puzzle.fen, previo.sol, idTipo(previo.puzzle)) : undefined;
+  return escribir(() => {
+    const { item, puzzle, sol, cambiaPosicion } = revisar();
+    exigir(!cambiaPosicion || (puzzle.fen === previo.puzzle?.fen && igual(sol, previo.sol)), 'El reto cambió mientras se comprobaba: vuelve a guardarlo', 409);
+    const textos = b.textos ? leerTextos(b.textos, item.textos) : item.textos;
+    const cambiaTextos = !igual(textos, item.textos);
+    if (puzzle || cambiaTextos) {
+      item.textos = textos;
+      if (puzzle) guardarReto(item, puzzle);
+      if (cambiaPosicion) item.comprobacion = comprobacion;
+      marcarEditado(item);
+      guardarItem(item);
     }
-  }
-  const textos = b.textos ? leerTextos(b.textos, item.textos) : item.textos;
-  const cambiaTextos = !igual(textos, item.textos);
-  if (puzzle || cambiaTextos) {
-    item.textos = textos;
-    if (puzzle) guardarReto(item, puzzle);
-    if (cambiaPosicion) item.comprobacion = comprobacion;
-    marcarEditado(item);
-    guardarItem(item);
-  }
-  const cambiaVideo = !!puzzle && etapa(item) === 2;
-  if (cambiaVideo && b.regenerar) {
-    exigirVoz();
-    encolar(`Regenerar ${id}`, 'rehacer.mjs', [id], [id]);
-  }
-  return { cambia: !!puzzle || cambiaTextos, cambiaVideo };
+    const cambiaVideo = !!puzzle && etapa(item) === 2;
+    if (cambiaVideo && b.regenerar) {
+      exigirVoz();
+      encolar(`Regenerar ${id}`, 'rehacer.mjs', [id], [id]);
+    }
+    return { cambia: !!puzzle || cambiaTextos, cambiaVideo };
+  });
 }
 
 // Lo que se elige a mano al definir; el resto sale al azar.
@@ -359,50 +364,47 @@ function leerEleccion(b, tipo) {
 }
 // Etapa 1 para un hueco: con un puzzle del banco o, si viene `fen`, con una posición propia.
 async function crear(b) {
-  exigirHuecoLibre(b.fecha, b.hora);
-  const filtros = leerFiltros(b);
-  const elegido = leerEleccion(b, filtros.tipo?.id);
-  let propio;
-  if (b.fen !== undefined) {
+  const { filtros, elegido, propio } = await leer(() => {
+    exigirHuecoLibre(b.fecha, b.hora);
+    const filtros = leerFiltros(b);
+    const elegido = leerEleccion(b, filtros.tipo?.id);
+    if (b.fen === undefined) return { filtros, elegido };
     exigir(filtros.tipo, 'Elige el tipo de reto');
     const fen = leerFen(b.fen);
     const solucion = leerSolucion(fen, b.solucion);
     exigir(solucion.length % 2, 'La última jugada tiene que ser del bando que empieza');
     exigir(filtros.tipo.id !== 'mate' || acabaEnMate(fen, solucion), 'La solución tiene que terminar en jaque mate');
     const rating = b.rating ? numero(b.rating, 'Dificultad', 0, 4000) : undefined;
-    propio = { fen, solucion, n: Math.ceil(solucion.length / 2), temas: [], rating, tipo: filtros.tipo.id, comprobacion: await comprobarSolucion(fen, solucion, filtros.tipo.id) };
-  }
-  return conCandado('definir', 15, async () => {
-    const p = propio ?? await abrirBanco(filtros)();
-    exigir(p, 'No se encontró ningún puzzle con esos filtros. Prueba con otra dificultad u otro número de jugadas.', 409);
+    return { filtros, elegido, propio: { fen, solucion, n: Math.ceil(solucion.length / 2), temas: [], rating, tipo: filtros.tipo.id } };
+  });
+  if (propio) propio.comprobacion = await comprobarSolucion(propio.fen, propio.solucion, propio.tipo);
+  const p = propio ?? await abrirBanco(filtros)();
+  exigir(p, 'No se encontró ningún puzzle con esos filtros. Prueba con otra dificultad u otro número de jugadas.', 409);
+  return escribir(() => {
     exigirHuecoLibre(b.fecha, b.hora);
     return { id: definir(p, { fecha: b.fecha, hora: b.hora, ...elegido }).id };
-  }, { esperar: 60 });
+  });
 }
 
 // Textos nuevos para el mismo reto o, con `otroPuzzle`, otra posición del banco (vuelve a la etapa 1).
 async function reescribir(id, b) {
-  exigirRetoEditable(itemEditable(id));
-  const filtros = b.otroPuzzle ? leerFiltros(b) : null;
-  return conCandado('definir', 15, async () => {
-    let nuevo;
-    if (filtros) {
-      nuevo = await abrirBanco(filtros)();
-      exigir(nuevo, 'No se encontró ningún puzzle con esos filtros', 409);
-    }
+  const filtros = await leer(() => { exigirRetoEditable(itemEditable(id)); return b.otroPuzzle ? leerFiltros(b) : null; });
+  const nuevo = filtros ? await abrirBanco(filtros)() : undefined;
+  exigir(!filtros || nuevo, 'No se encontró ningún puzzle con esos filtros', 409);
+  return escribir(() => {
     const item = itemEditable(id);
     exigirRetoEditable(item);
-    const r = redefinir(leerJSON(archivoPuzzle(id)), nuevo);
+    const r = redefinir(leerPuzzle(id), nuevo);
     item.textos = r.textos;
     if (nuevo) Object.assign(item, { etapa: 1, necesitaRender: false, comprobacion: nuevo.comprobacion });
     guardarReto(item, r.puzzle);
     marcarEditado(item);
     guardarItem(item);
     return { ok: true };
-  }, { esperar: 60 });
+  });
 }
 
-const exigirVoz = () => exigir(conexiones().voz, 'Faltan las claves de ElevenLabs en .env', 409);
+const exigirVoz = () => exigir(conexiones().voz, 'Falta conectar la voz: pon tus claves de ElevenLabs en Mi cuenta', 409);
 function producirUno(id) {
   const item = itemEditable(id);
   const no = impedimentoProducir(item);
@@ -427,23 +429,23 @@ function borrar(id) {
   const item = itemEditable(id);
   exigir(!publicadoEnAlguna(item), 'Ya está publicado: bórralo en la plataforma. Aquí se conserva para las métricas.', 409);
   exigir(!trabajando(id), 'Se está creando el video: espera a que termine', 409);
-  fs.rmSync(path.join(ROOT, 'public', 'voz', id), { recursive: true, force: true });
+  fs.rmSync(archivo('publico', 'voz', id), { recursive: true, force: true });
   borrarPrueba(id);
-  for (const f of [path.join(OUT, `puzzle-${id}.mp4`), path.join(OUT, `portada-${id}.png`), path.join(ROOT, 'puzzles', `${id}.voz.json`), archivoPuzzle(id), archivoItem(id)]) {
-    fs.rmSync(f, { force: true });
-  }
+  for (const f of [`puzzle-${id}.mp4`, `portada-${id}.png`]) fs.rmSync(archivo('out', f), { force: true });
+  borrarPuzzle(id);
+  borrarItem(id);
   return { borrado: id };
 }
 
 function guardarConfig(b) {
-  const f = path.join(ROOT, 'config', 'automatizacion.json');
-  const cfg = leerJSON(f);
+  const cfg = config();
   cfg.publicacion = reglas(cfg);
   if (b.horas !== undefined) {
     exigir(Array.isArray(b.horas) && b.horas.length >= 1 && b.horas.length <= 12 && b.horas.every(esHora), 'Horas no válidas: usa el formato 09:00, entre 1 y 12 al día');
     cfg.horas = [...new Set(b.horas)].sort();
   }
   for (const p of PLATAFORMAS) if (typeof b.plataformas?.[p] === 'boolean') cfg.plataformas[p].activa = b.plataformas[p];
+  for (const k of ['definir', 'producir']) if (typeof b.automatico?.[k] === 'boolean') cfg.automatico = { ...cfg.automatico, [k]: b.automatico[k] };
   if (typeof b.requiereAprobacion === 'boolean') cfg.publicacion.requiereAprobacion = b.requiereAprobacion;
   if (typeof b.activa === 'boolean') cfg.publicacion.activa = b.activa;
   if (cfg.publicacion.activa) {
@@ -453,7 +455,7 @@ function guardarConfig(b) {
     const sin = activas.filter((p) => !con[p]);
     exigir(!sin.length, `Sin conectar: ${sin.join(', ')}. Conéctala o desactívala antes de activar la publicación.`, 409);
   }
-  escribirJSON(f, cfg);
+  escribirConfig(cfg);
   return { ok: true };
 }
 
@@ -479,7 +481,7 @@ function crearPack(b) {
 function generar(b, tipos) { // `tipos`: solo en los packs, uno por hueco
   const { huecos } = b;
   exigir(Array.isArray(huecos) && huecos.length >= 1 && huecos.length <= 28, 'Se pueden definir de 1 a 28 retos de una vez');
-  const enCurso = tareas.filter((t) => viva(t) && t.args.includes('--huecos')).flatMap((t) => t.args[t.args.indexOf('--huecos') + 1].split(','));
+  const enCurso = misTareas().filter((t) => viva(t) && t.args.includes('--huecos')).flatMap((t) => t.args[t.args.indexOf('--huecos') + 1].split(','));
   for (const h of huecos) {
     exigirHuecoLibre(h?.fecha, h?.hora);
     exigir(!enCurso.includes(`${h.fecha}_${h.hora}`), 'Ya se están definiendo retos para esos huecos: espera a que terminen', 409);
@@ -495,7 +497,7 @@ function generar(b, tipos) { // `tipos`: solo en los packs, uno por hueco
   if (segundos) args.push('--segundos', String(segundos));
   args.push('--eleccion', JSON.stringify(eleccion));
   args.push('--rating', `${f.ratingMin}-${f.ratingMax}`);
-  exigir(fs.existsSync(path.join(DATA, 'banco.jsonl')), 'Falta el banco de puzzles: ejecuta pnpm importar', 409);
+  exigir(fs.existsSync(BANCO), 'Falta el banco de puzzles: hay que ejecutar pnpm importar en el servidor', 409);
   const cuando = lista.length === 1 ? lista[0].replace('_', ' ') : `${tipos ? 'un pack de ' : ''}${lista.length} retos`;
   if (b.soloDefinir) return { tarea: encolar(`Definir ${cuando}`, 'generar.mjs', [...args, '--etapa', '1'], [], 'definir').n };
   exigirVoz();
@@ -504,7 +506,7 @@ function generar(b, tipos) { // `tipos`: solo en los packs, uno por hueco
 
 // Mueve todos los atrasados a los siguientes huecos libres. Solo aplica el plan que se confirmó en pantalla.
 function reprogramar(b) {
-  exigir(!candadoActivo('publicar'), 'Se está publicando un video ahora mismo. Prueba en unos minutos.', 409);
+  exigir(!publicandoAhora(), 'Se está publicando un video ahora mismo. Prueba en unos minutos.', 409);
   const plan = planReprogramar(leerCola(), config());
   exigir(plan.length, 'No hay videos atrasados', 409);
   exigir(igual(plan, b.plan), 'La cola cambió mientras tanto. Vuelve a abrir la ventana para ver las fechas nuevas.', 409);
@@ -522,7 +524,7 @@ function recuperar(item) {
 }
 function exigirVideoListo(item) {
   exigir(!item.necesitaRender, 'Tiene cambios sin aplicar: regenera el video antes', 409);
-  exigir(fs.existsSync(path.join(ROOT, item.video)), 'Falta el archivo de video: regenéralo', 409);
+  exigir(fs.existsSync(archivo(item.video)), 'Falta el archivo de video: regenéralo', 409);
 }
 const ACCIONES = {
   // da por revisada la etapa en la que está
@@ -566,7 +568,7 @@ const ACCIONES = {
   reintentar(item) {
     const fallidas = Object.values(item.plataformas).filter((p) => p.estado !== 'ok');
     exigir(fallidas.length, 'No hay nada que reintentar', 409);
-    for (const p of fallidas) Object.assign(p, { estado: 'pendiente', intentos: 0 });
+    for (const p of fallidas) { delete p.enCurso; Object.assign(p, { estado: 'pendiente', intentos: 0 }); }
     recalcularEstado(item, config());
   },
 };
@@ -574,8 +576,8 @@ const ACCIONES = {
 // Cuántos puzzles del banco encajan en un tipo, por número de jugadas. El índice se lee una vez y se guarda en memoria.
 let indice = null;
 async function leerIndice() {
-  const f = path.join(DATA, 'banco.jsonl');
-  exigir(fs.existsSync(f), 'Falta el banco de puzzles: ejecuta pnpm importar', 409);
+  const f = BANCO;
+  exigir(fs.existsSync(f), 'Falta el banco de puzzles: hay que ejecutar pnpm importar en el servidor', 409);
   const v = fs.statSync(f).mtimeMs;
   if (indice?.v !== v) {
     const filas = [];
@@ -591,16 +593,169 @@ async function contar(b) {
   return { porJugadas: n, total: Object.keys(t.mezcla).reduce((s, k) => s + n[k], 0) };
 }
 
-async function api(metodo, partes, cuerpo) {
+// ───────────────────────── cuenta y administración ─────────────────────────
+const GRUPOS_CUENTA = {
+  voz: ['ELEVENLABS_API_KEY', 'ELEVENLABS_VOICE_ID'],
+  youtube: ['YT_CLIENT_ID', 'YT_CLIENT_SECRET', 'YT_REFRESH_TOKEN'],
+  meta: ['META_APP_ID', 'META_APP_SECRET', 'META_PAGE_ID', 'META_PAGE_TOKEN', 'IG_USER_ID'],
+  alojamiento: ['ALOJAMIENTO_GITHUB_REPO', 'ALOJAMIENTO_GITHUB_TOKEN'],
+};
+const OBTENIDAS = ['YT_REFRESH_TOKEN', 'META_PAGE_ID', 'META_PAGE_TOKEN', 'IG_USER_ID']; // las consigue el panel, no se escriben
+// Sin conexión, esa red deja de estar activa: si no, cada intento de publicar fallaría.
+const apagarSinConexion = () => escribir(() => {
+  const cfg = config();
+  const con = conexiones();
+  for (const p of PLATAFORMAS) if (!con[p]) cfg.plataformas[p].activa = false;
+  if (!PLATAFORMAS.some((p) => cfg.plataformas[p].activa)) cfg.publicacion = { ...reglas(cfg), activa: false };
+  escribirConfig(cfg);
+});
+async function apiCuenta(metodo, partes, b, yo, token) {
+  const [que] = partes;
+  // solo dice qué claves hay: los valores no vuelven a salir del servidor
+  if (metodo === 'GET' && !que) return leer(() => ({ claves: [...clavesPuestas()], conexiones: conexiones(), redirect: `${URL_PUBLICA}/oauth/youtube` }));
+  if (metodo === 'POST' && que === 'clave') {
+    await cuentas.comprobarEntrada(yo.correo, b.actual);
+    await cuentas.cambiarClave(yo.id, b.nueva, token);
+    return { ok: true };
+  }
+  if (metodo === 'POST' && que === 'meta') {
+    const r = await conectarMeta(b);
+    await apagarSinConexion();
+    return r;
+  }
+  if (Object.hasOwn(GRUPOS_CUENTA, que ?? '')) {
+    if (metodo === 'PUT') {
+      const v = {};
+      for (const k of GRUPOS_CUENTA[que]) if (!OBTENIDAS.includes(k) && typeof b[k] === 'string' && b[k].trim()) v[k] = b[k].trim();
+      exigir(Object.keys(v).length, 'No has escrito ninguna clave');
+      // otra app de Google: el permiso anterior ya no vale
+      if (v.YT_CLIENT_ID || v.YT_CLIENT_SECRET) v.YT_REFRESH_TOKEN = null;
+      await guardarCredenciales(v);
+      await apagarSinConexion();
+      return { ok: true };
+    }
+    if (metodo === 'DELETE') {
+      await guardarCredenciales(Object.fromEntries(GRUPOS_CUENTA[que].map((k) => [k, null])));
+      await apagarSinConexion();
+      return { ok: true };
+    }
+  }
+  throw new ErrorHttp(404, 'No existe');
+}
+const esUuid = (s) => /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(s ?? '');
+async function apiAdmin(metodo, [que, id], b, yo) {
+  exigir(yo.admin, 'Solo para administradores', 403);
+  if (id) exigir(esUuid(id), 'No existe', 404);
+  if (metodo === 'GET' && !que) return { usuarios: await cuentas.listarUsuarios(), invitaciones: await cuentas.listarInvitaciones() };
+  if (que === 'invitaciones') {
+    if (metodo === 'POST' && !id) return cuentas.invitar(texto(b.nota ?? '', 'Nota', 100, { vacio: true }));
+    if (metodo === 'DELETE' && id) { await cuentas.borrarInvitacion(id); return { ok: true }; }
+  }
+  if (que === 'usuarios' && metodo === 'PATCH' && id) {
+    exigir(typeof b.activo === 'boolean', 'Activo no válido');
+    exigir(id !== yo.id, 'No puedes desactivar tu propia cuenta');
+    await cuentas.activarUsuario(id, b.activo);
+    if (!b.activo) for (const t of tareas) if (t.uid === id && t.estado === 'espera') Object.assign(t, { estado: 'error', hasta: Date.now(), log: ['Cuenta desactivada'] });
+    return { ok: true };
+  }
+  throw new ErrorHttp(404, 'No existe');
+}
+
+// Frena a quien prueba contraseñas o códigos: por origen y, además, por correo.
+const intentos = new Map();
+function frenar(clave, max) {
+  const ahora = Date.now();
+  if (intentos.size > 10_000) for (const [k, x] of intentos) if (x.hasta < ahora) intentos.delete(k);
+  const x = intentos.get(clave);
+  const v = x && x.hasta > ahora ? x : { n: 0, hasta: ahora + 15 * 60_000 };
+  exigir(v.n < max, 'Demasiados intentos. Espera 15 minutos.', 429);
+  v.n++;
+  intentos.set(clave, v);
+}
+// Detrás del túnel, la dirección real la pone Cloudflare. Solo se cree si la petición viene de este mismo equipo.
+const origen = (req) => {
+  const ip = req.socket.remoteAddress ?? '';
+  return (/^(::1|(::ffff:)?127\.)/.test(ip) && req.headers['cf-connecting-ip']) || ip;
+};
+const GALLETA = SEGURO ? '__Host-sesion' : 'sesion';
+const tokenDe = (req) => (req.headers.cookie ?? '').split(/;\s*/).find((c) => c.startsWith(`${GALLETA}=`))?.slice(GALLETA.length + 1);
+const ponerGalleta = (res, valor, segundos) => res.setHeader('Set-Cookie', `${GALLETA}=${valor}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${segundos}${SEGURO ? '; Secure' : ''}`);
+async function entrar(res, u) {
+  const s = await cuentas.abrirSesion(u.id);
+  ponerGalleta(res, s.token, s.segundos);
+  return { nombre: u.nombre };
+}
+// Lo único que se puede pedir sin haber entrado.
+async function apiPublica(req, res, ruta, b) {
+  if (req.method !== 'POST') return undefined;
+  if (ruta === 'entrar') {
+    frenar(`ip ${origen(req)}`, 30);
+    const k = `correo ${origen(req)} ${String(b.correo).trim().toLowerCase().slice(0, 200)}`;
+    frenar(k, 8);
+    const u = await cuentas.comprobarEntrada(b.correo, b.clave);
+    intentos.delete(k);
+    return entrar(res, u);
+  }
+  if (ruta === 'registrar') {
+    frenar(`ip ${origen(req)}`, 30);
+    return entrar(res, await cuentas.registrar(b));
+  }
+  if (ruta === 'salir') {
+    const t = tokenDe(req);
+    if (t) await cuentas.cerrarSesion(t);
+    ponerGalleta(res, '', 0);
+    return { ok: true };
+  }
+  return undefined;
+}
+
+// Vuelta de Google. `state` liga la autorización con el usuario que la empezó.
+const permisos = new Map();
+async function oauthYouTube(req, res, yo, iniciar) {
+  const ir = (a) => { res.writeHead(302, { Location: a, 'Cache-Control': 'no-store' }); res.end(); };
+  const volver = (r) => ir(`/#/cuenta/${encodeURIComponent(r)}`);
+  const redirect = `${URL_PUBLICA}/oauth/youtube`;
+  try {
+    if (iniciar) {
+      for (const [k, v] of permisos) if (v.hasta < Date.now()) permisos.delete(k);
+      const state = crypto.randomBytes(24).toString('base64url');
+      const url = await urlYouTube(redirect, state);
+      permisos.set(state, { uid: yo.id, hasta: Date.now() + 10 * 60_000 });
+      return ir(url);
+    }
+    const q = new URL(req.url, URL_PUBLICA).searchParams;
+    const p = permisos.get(q.get('state'));
+    permisos.delete(q.get('state'));
+    exigir(p?.uid === yo.id && p.hasta > Date.now(), 'La autorización caducó: vuelve a empezar');
+    exigir(q.get('code'), 'No diste permiso en Google');
+    await terminarYouTube(q.get('code'), redirect);
+    volver('youtube-conectado');
+  } catch (e) { volver(`Error: ${e.message}`); }
+}
+
+// Las que hacen algo lento a medias abren ellas mismas sus lecturas y escrituras.
+const LENTAS = {
+  crear: (m, [r, id]) => m === 'POST' && r === 'videos' && !id,
+  reescribir: (m, [r, id, a]) => m === 'POST' && r === 'videos' && a === 'reescribir',
+  editar: (m, [r, id, a]) => m === 'PATCH' && r === 'videos' && id && !a,
+  contar: (m, [r, id]) => m === 'POST' && r === 'tipos' && id === 'contar',
+};
+function api(metodo, partes, cuerpo) {
+  if (partes[0] === 'videos' && partes[1]) exigir(esId(partes[1]), 'Id no válido');
+  if (LENTAS.crear(metodo, partes)) return crear(cuerpo);
+  if (LENTAS.reescribir(metodo, partes)) return reescribir(partes[1], cuerpo);
+  if (LENTAS.editar(metodo, partes)) return editar(partes[1], cuerpo);
+  if (LENTAS.contar(metodo, partes)) return contar(cuerpo);
+  return (metodo === 'GET' ? leer : escribir)(() => apiDatos(metodo, partes, cuerpo));
+}
+function apiDatos(metodo, partes, cuerpo) {
   const [recurso, id, accion] = partes;
   if (metodo === 'GET' && recurso === 'estado') return estado();
   if (recurso === 'videos' && id) {
     if (metodo === 'GET' && !accion) return detalle(id);
-    if (metodo === 'PATCH' && !accion) return editar(id, cuerpo);
     if (metodo === 'DELETE' && !accion) return borrar(id);
     if (metodo === 'POST' && accion === 'producir') return producirUno(id);
     if (metodo === 'POST' && accion === 'probar-portada') return probarPortada(id, cuerpo);
-    if (metodo === 'POST' && accion === 'reescribir') return reescribir(id, cuerpo);
     if (metodo === 'POST' && Object.hasOwn(ACCIONES, accion)) {
       const item = itemEditable(id);
       ACCIONES[accion](item, cuerpo);
@@ -608,14 +763,12 @@ async function api(metodo, partes, cuerpo) {
       return { revision: revision(item) };
     }
   }
-  if (metodo === 'POST' && recurso === 'videos' && !id) return crear(cuerpo);
   if (metodo === 'POST' && recurso === 'producir') return producirVarios();
   if (metodo === 'POST' && recurso === 'generar') return generar(cuerpo);
   if (metodo === 'POST' && recurso === 'pack') return crearPack(cuerpo);
   if (metodo === 'POST' && recurso === 'reprogramar') return reprogramar(cuerpo);
   if (recurso === 'tipos') {
     if (metodo === 'GET') return tiposParaPanel();
-    if (metodo === 'POST' && id === 'contar') return contar(cuerpo);
     if (metodo === 'POST' && !id) return crearTipo(cuerpo);
     if (metodo === 'PATCH' && id) return editarTipo(id, cuerpo);
     if (metodo === 'DELETE' && id) return borrarTipo(id, usosPorTipo()[id]);
@@ -627,7 +780,7 @@ async function api(metodo, partes, cuerpo) {
     if (metodo === 'DELETE' && accion) return borrarOpcion(id, accion);
   }
   if (metodo === 'POST' && recurso === 'metricas') {
-    exigir(!tareas.some((t) => viva(t) && t.script === 'metricas.mjs'), 'Las métricas ya se están actualizando', 409);
+    exigir(!misTareas().some((t) => viva(t) && t.script === 'metricas.mjs'), 'Las métricas ya se están actualizando', 409);
     return { tarea: encolar('Actualizar métricas', 'metricas.mjs', [], [], 'datos').n };
   }
   if (metodo === 'PUT' && recurso === 'config') return guardarConfig(cuerpo);
@@ -635,11 +788,11 @@ async function api(metodo, partes, cuerpo) {
 }
 
 // ───────────────────────── http ─────────────────────────
-function enviarArchivo(req, res, archivo) {
+function enviarArchivo(req, res, ruta) {
   let st;
-  try { st = fs.statSync(archivo); } catch { throw new ErrorHttp(404, 'No existe'); }
+  try { st = fs.statSync(ruta); } catch { throw new ErrorHttp(404, 'No existe'); }
   exigir(st.isFile(), 'No existe', 404);
-  const cab = { 'Content-Type': TIPOS[path.extname(archivo)] ?? 'application/octet-stream', 'Cache-Control': 'no-cache', 'Accept-Ranges': 'bytes' };
+  const cab = { 'Content-Type': TIPOS[path.extname(ruta)] ?? 'application/octet-stream', 'Cache-Control': 'private, no-cache', 'Accept-Ranges': 'bytes' };
   let inicio = 0;
   let fin = st.size - 1;
   let codigo = 200;
@@ -653,7 +806,7 @@ function enviarArchivo(req, res, archivo) {
   cab['Content-Length'] = st.size ? fin - inicio + 1 : 0;
   res.writeHead(codigo, cab);
   if (req.method === 'HEAD' || !st.size) return res.end();
-  const s = fs.createReadStream(archivo, { start: inicio, end: fin });
+  const s = fs.createReadStream(ruta, { start: inicio, end: fin });
   s.on('error', () => res.destroy());
   res.on('close', () => s.destroy());
   s.pipe(res);
@@ -675,48 +828,56 @@ async function leerCuerpo(req) {
   throw new ErrorHttp(400, 'JSON no válido');
 }
 
-const sha = (s) => crypto.createHash('sha256').update(s).digest();
-function autorizado(req) {
-  if (!CLAVE) return true;
-  const [tipo, dato] = (req.headers.authorization ?? '').split(' ');
-  if (tipo !== 'Basic' || !dato) return false;
-  const s = Buffer.from(dato, 'base64').toString('utf8');
-  return crypto.timingSafeEqual(sha(s.slice(s.indexOf(':') + 1)), sha(CLAVE));
-}
-
 const servidor = http.createServer(async (req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'same-origin');
   res.setHeader('Content-Security-Policy', "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:");
   const json = (codigo, v) => { res.writeHead(codigo, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(v)); };
   try {
-    // solo este equipo: rechaza dominios ajenos que apunten a 127.0.0.1
-    if (LOCAL) exigir([`localhost:${PUERTO}`, `127.0.0.1:${PUERTO}`].includes(req.headers.host), 'Host no permitido', 403);
-    if (!autorizado(req)) { res.setHeader('WWW-Authenticate', 'Basic realm="Panel"'); throw new ErrorHttp(401, 'Contraseña necesaria'); }
     const partes = decodeURIComponent(new URL(req.url, 'http://x').pathname).split('/').filter(Boolean);
+    const token = tokenDe(req);
+    const identificar = async () => {
+      const yo = await cuentas.usuarioDeSesion(token);
+      if (!yo) throw new ErrorHttp(401, 'Tienes que entrar');
+      return yo;
+    };
 
     if (partes[0] === 'api') {
+      const r = partes.slice(1);
       // la cabecera propia impide que otra web abierta en el navegador dispare acciones
       if (req.method !== 'GET') exigir(req.headers['x-panel'] === '1', 'Petición no permitida', 403);
-      return json(200, await api(req.method, partes.slice(1), req.method === 'GET' ? {} : await leerCuerpo(req)));
+      const cuerpo = req.method === 'GET' ? {} : await leerCuerpo(req);
+      const publica = await apiPublica(req, res, r.join('/'), cuerpo);
+      if (publica) return json(200, publica);
+      const yo = await identificar();
+      if (r[0] === 'yo') return json(200, { correo: yo.correo, nombre: yo.nombre, admin: yo.admin });
+      if (r[0] === 'admin') return json(200, await apiAdmin(req.method, r.slice(1), cuerpo, yo));
+      return json(200, await conUsuario(yo.id, () => (r[0] === 'cuenta' ? apiCuenta(req.method, r.slice(1), cuerpo, yo, token) : api(req.method, r, cuerpo))));
     }
     exigir(['GET', 'HEAD'].includes(req.method), 'Método no permitido', 405);
+    if (partes[0] === 'oauth' && partes[1] === 'youtube') {
+      const yo = await identificar();
+      return await conUsuario(yo.id, () => oauthYouTube(req, res, yo, partes[2] === 'iniciar'));
+    }
     if (partes[0] === 'media') {
+      const yo = await identificar();
       const m = partes[1]?.match(/^(prueba-)?(\d{3,6})\.(mp4|png)$/);
       exigir(m && partes.length === 2, 'No existe', 404);
-      return enviarArchivo(req, res, path.join(OUT, m[3] === 'mp4' ? `puzzle-${m[2]}.mp4` : `${m[1] ?? 'portada-'}${m[2]}.png`));
+      return conUsuario(yo.id, () => enviarArchivo(req, res, archivo('out', m[3] === 'mp4' ? `puzzle-${m[2]}.mp4` : `${m[1] ?? 'portada-'}${m[2]}.png`)));
     }
-    const archivo = path.resolve(WEB, ...(partes.length ? partes : ['index.html']));
-    exigir(archivo.startsWith(WEB + path.sep), 'No existe', 404);
-    enviarArchivo(req, res, archivo);
+    const pedido = path.resolve(WEB, ...(partes.length ? partes : ['index.html']));
+    exigir(pedido.startsWith(WEB + path.sep), 'No existe', 404);
+    enviarArchivo(req, res, pedido);
   } catch (e) {
-    if (!Number.isInteger(e.codigo) && !(e instanceof URIError)) console.error(e);
+    const codigo = Number.isInteger(e.codigo) ? e.codigo : e instanceof URIError ? 400 : 500;
+    if (codigo === 500) console.error(e);
     if (res.headersSent) return res.destroy();
-    json(Number.isInteger(e.codigo) ? e.codigo : e instanceof URIError ? 400 : 500, { error: e.message });
+    json(codigo, { error: codigo === 500 && (e.code || e.severity) ? 'Error interno del servidor. Prueba otra vez.' : e.message }); // sin detalles de la base de datos
   }
 });
 servidor.on('error', (e) => {
   console.error(e.code === 'EADDRINUSE' ? `El puerto ${PUERTO} está ocupado: ¿ya tienes el panel abierto? (o usa PANEL_PUERTO=4601)` : e.message);
   process.exit(1);
 });
-servidor.listen(PUERTO, HOST, () => console.log(`Panel del canal: http://${LOCAL ? 'localhost' : HOST}:${PUERTO}`));
+servidor.listen(PUERTO, HOST, () => console.log(`Panel del canal en ${HOST}:${PUERTO} → ${URL_PUBLICA}`));

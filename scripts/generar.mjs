@@ -7,34 +7,38 @@
 //   --huecos 2026-12-24_09:00,2026-12-24_13:00 → esos huecos exactos, aunque sean de varios días (lo usa el panel)
 //   --tipos mate,final → con --huecos: el tipo de cada hueco, en el mismo orden (los packs del panel)
 //   --eleccion '{"gancho":{"texto":"…"}}' · --segundos 10 → lo que no se indique sale al azar (lo usa el panel)
+//   Siempre con --usuario correo (o CANAL_USUARIO)
 // Es idempotente: solo rellena las horas de ese día que aún no tienen video, y termina los que se quedaron a medias.
-import { cargarEnv, config, requerirEnv, log, fechaLocal, fechaMasDias, momento, conCandado } from './lib/util.mjs';
-import { leerCola, etapa } from './lib/cola.mjs';
+import { log, fechaLocal, fechaMasDias, momento } from './lib/util.mjs';
+import { conCandado, escribir, leer } from './lib/bd.mjs';
+import { comandoDeUsuario } from './lib/cli.mjs';
+import { requerir } from './lib/credenciales.mjs';
+import { config, leerCola, etapa } from './lib/cola.mjs';
 import { abrirBanco, definir } from './lib/definir.mjs';
 import { producir } from './lib/producir.mjs';
 import { buscarTipo, leerTipos } from './lib/tipos.mjs';
 
-cargarEnv();
-const cfg = config();
+await comandoDeUsuario(async () => {
+const { cfg, tipos } = await leer(() => ({ cfg: config(), tipos: leerTipos() }));
 const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : undefined; };
 if (arg('--etapa') && arg('--etapa') !== '1') throw new Error('Solo existe --etapa 1. Para la etapa 2: pnpm producir');
 const soloDefinir = arg('--etapa') === '1';
 const fArg = arg('--fecha');
 const fecha = !fArg ? fechaMasDias(fechaLocal(), cfg.diasDeColchon) : fArg === 'hoy' ? fechaLocal() : fArg;
 const pack = arg('--tipos')?.split(',').map((id) => {
-  const t = buscarTipo(id);
-  if (!t) throw new Error(`No existe el tipo "${id}". Hay: ${leerTipos().map((x) => x.id).join(', ')}`);
+  const t = tipos.find((x) => x.id === id);
+  if (!t) throw new Error(`No existe el tipo "${id}". Hay: ${tipos.map((x) => x.id).join(', ')}`);
   return t;
 });
 const huecos = arg('--huecos')?.split(',').map((x, k) => { const [f, hora] = x.split('_'); return { fecha: f, hora, tipo: pack?.[k] }; });
 if (pack && pack.length !== huecos?.length) throw new Error('--tipos necesita --huecos, con un tipo por hueco');
 const fechas = new Set(huecos ? huecos.map((h) => h.fecha) : [fecha]);
 const [ratingMin, ratingMax] = (arg('--rating') ?? '0-9999').split('-').map(Number);
-const tipo = arg('--tipo') ? buscarTipo(arg('--tipo')) : undefined;
-if (arg('--tipo') && !tipo) throw new Error(`No existe ese tipo. Hay: ${leerTipos().map((t) => t.id).join(', ')}`);
+const tipo = arg('--tipo') ? tipos.find((x) => x.id === arg('--tipo')) : undefined;
+if (arg('--tipo') && !tipo) throw new Error(`No existe ese tipo. Hay: ${tipos.map((t) => t.id).join(', ')}`);
 const eleccion = JSON.parse(arg('--eleccion') ?? '{}');
 const segundos = +arg('--segundos') || undefined;
-if (!soloDefinir) requerirEnv('ELEVENLABS_API_KEY', 'ELEVENLABS_VOICE_ID');
+if (!soloDefinir) requerir('ELEVENLABS_API_KEY', 'ELEVENLABS_VOICE_ID');
 
 // Los huecos que hay que llenar.
 function pendientes() {
@@ -51,7 +55,7 @@ function pendientes() {
 }
 
 async function definirRetos() {
-  const libres = pendientes();
+  const libres = await leer(pendientes);
   const dias = [...fechas].join(', ');
   if (!libres.length) return log(`${dias}: nada que definir, los huecos ya están ocupados.`);
   log(`${dias}: definiendo ${libres.length} reto(s)`);
@@ -61,8 +65,13 @@ async function definirRetos() {
     const b = await siguiente(suyo);
     if (!b && suyo) { log(`  ✗ ${fecha} ${hora}: no hay puzzles nuevos de ${suyo.nombre}`); continue; } // en un pack, los demás tipos siguen
     if (!b) break;
-    const { id } = definir(b, { fecha, hora, directo: !soloDefinir, eleccion, segundos });
-    log(`  ✓ ${id} ← lichess ${b.id} (${buscarTipo(b.tipo).nombre}, ${b.n} jugadas, ${b.rating}) para el ${fecha} a las ${hora}`);
+    const hecho = await escribir(() => {
+      // mientras se buscaba el puzzle, el hueco pudo ocuparse desde el panel
+      if (leerCola().some((c) => c.estado !== 'vetado' && c.fecha === fecha && c.hora === hora)) return null;
+      return { id: definir(b, { fecha, hora, directo: !soloDefinir, eleccion, segundos }).id, nombre: buscarTipo(b.tipo).nombre };
+    });
+    if (!hecho) { log(`  ✗ ${fecha} ${hora}: el hueco se ocupó mientras tanto`); continue; }
+    log(`  ✓ ${hecho.id} ← lichess ${b.id} (${hecho.nombre}, ${b.n} jugadas, ${b.rating}) para el ${fecha} a las ${hora}`);
     n++;
   }
   if (!n) throw new Error('No se encontró ningún puzzle válido con esos filtros.');
@@ -73,12 +82,13 @@ async function definirRetos() {
   }
 }
 
-if (soloDefinir) await conCandado('definir', 15, definirRetos, { esperar: 120 });
+if (soloDefinir) await definirRetos();
 else {
-  await conCandado('generar', 240, async () => {
-    await conCandado('definir', 15, definirRetos, { esperar: 120 });
+  await conCandado('generar', async () => {
+    await definirRetos();
     // los de ahora y los que un fallo anterior (voz, render) dejó a medias
-    const ids = leerCola().filter((c) => fechas.has(c.fecha) && c.directo && etapa(c) === 1 && c.estado === 'pendiente').map((c) => c.id);
+    const ids = await leer(() => leerCola().filter((c) => fechas.has(c.fecha) && c.directo && etapa(c) === 1 && c.estado === 'pendiente').map((c) => c.id));
     if (ids.length && (await producir(ids)).length) process.exitCode = 1;
-  });
+  }, { esperar: 4 * 3600 });
 }
+});

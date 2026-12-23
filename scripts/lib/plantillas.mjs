@@ -1,16 +1,13 @@
-// Monta los textos de un reto (voz, pantalla y publicación) a partir de config/opciones.json.
-// Se elige al azar entre las opciones activas, evitando las usadas en los últimos videos (data/historial-plantillas.json).
-import path from 'path';
-import { DATA, leerJSON, escribirJSON } from './util.mjs';
+// Monta los textos de un reto (voz, pantalla y publicación) a partir de las opciones del usuario.
+// Se elige al azar entre las opciones activas, evitando las usadas en los últimos videos.
+import { dato, guardarDato } from './bd.mjs';
 import { leerOpciones, rellenar, vale } from './opciones.mjs';
 
-const HIST = path.join(DATA, 'historial-plantillas.json');
-
-// Sesión de plantillas para un tipo de reto: se abre, se usa y se guarda (con el candado `definir` puesto).
+// Sesión de plantillas para un tipo de reto: se abre, se usa y se guarda, dentro de escribir().
 // `fijas` = opciones elegidas a mano ({ clave: opción }): esas no se sortean.
 export function abrirPlantillas(tipo = 'mate', fijas = {}) {
   const opciones = leerOpciones();
-  const hist = leerJSON(HIST, {});
+  const hist = dato('ajustes', 'historial') ?? {};
   const activas = (clave) => (opciones[clave] ?? []).filter((o) => o.activa && vale(o, tipo));
   return {
     tipo,
@@ -27,7 +24,7 @@ export function abrirPlantillas(tipo = 'mate', fijas = {}) {
       hist[clave] = [...(hist[clave] ?? []), o.id].slice(-10);
       return o;
     },
-    guardar: () => escribirJSON(HIST, hist),
+    guardar: () => guardarDato('ajustes', 'historial', hist),
   };
 }
 

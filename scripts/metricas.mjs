@@ -1,15 +1,15 @@
-// Descarga las métricas de los videos publicados y las guarda en data/metricas.json (las muestra el panel).
-//   pnpm metricas        → pensado para cron, 1–4 veces al día
+// Descarga las métricas de los videos publicados de cada cuenta (las muestra el panel).
+//   pnpm metricas        → pensado para cron, 1–4 veces al día. Con --usuario correo, solo esa cuenta.
 // Una plataforma que falla no afecta a las demás y conserva sus últimos datos.
-import path from 'path';
-import { DATA, cargarEnv, config, leerJSON, escribirJSON, log, fechaLocal, conCandado } from './lib/util.mjs';
-import { leerCola } from './lib/cola.mjs';
+import { log, fechaLocal } from './lib/util.mjs';
+import { conCandado, conUsuario, dato, escribir, guardarDato, leer } from './lib/bd.mjs';
+import { comando, usuarioPedido } from './lib/cli.mjs';
+import { cargarCredenciales, requerir } from './lib/credenciales.mjs';
+import { usuariosActivos } from './lib/usuarios.mjs';
+import { config, leerCola } from './lib/cola.mjs';
 import { tokenYouTube } from './pub/youtube.mjs';
 import { graph } from './pub/meta.mjs';
 
-cargarEnv();
-const cfg = config();
-const ARCHIVO = path.join(DATA, 'metricas.json');
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : undefined);
 const redondear = (v) => (num(v) === undefined ? undefined : +v.toFixed(1));
 const retencion = (seg, total) => (num(seg) !== undefined && total ? redondear((seg / total) * 100) : undefined);
@@ -30,7 +30,7 @@ async function youtube(videos) {
     const d = await r.json();
     if (!r.ok) {
       if (d.error?.errors?.[0]?.reason === 'accessNotConfigured') throw new Error('Falta habilitar "YouTube Analytics API" en Google Cloud.');
-      if (r.status === 401 || r.status === 403) throw new Error(`Sin permiso para leer métricas: ejecuta pnpm auth:youtube otra vez. (${d.error?.message?.slice(0, 160)})`);
+      if (r.status === 401 || r.status === 403) throw new Error(`Sin permiso para leer métricas: vuelve a conectar YouTube en Mi cuenta. (${d.error?.message?.slice(0, 160)})`);
       throw new Error(`YouTube Analytics ${r.status}: ${d.error?.message?.slice(0, 200)}`);
     }
     const col = d.columnHeaders.map((c) => c.name);
@@ -59,7 +59,7 @@ async function porVideo(videos, leer) {
 
 const valores = (d) => Object.fromEntries((d.data ?? []).map((m) => [m.name, m.values?.[0]?.value ?? m.total_value?.value]));
 
-async function instagram(videos) {
+async function instagram(videos, cfg) {
   const res = await porVideo(videos, async (v) => {
     const m = valores(await graph(cfg, 'GET', `${v.ref}/insights`, { metric: 'views,reach,likes,comments,saved,shares,ig_reels_avg_watch_time' }));
     const seg = num(m.ig_reels_avg_watch_time) === undefined ? undefined : m.ig_reels_avg_watch_time / 1000; // viene en ms
@@ -68,11 +68,11 @@ async function instagram(videos) {
       segMedio: redondear(seg), pctVisto: retencion(seg, v.segundos),
     };
   });
-  const c = await graph(cfg, 'GET', process.env.IG_USER_ID, { fields: 'followers_count' }).catch(() => ({}));
+  const c = await graph(cfg, 'GET', requerir('IG_USER_ID')[0], { fields: 'followers_count' }).catch(() => ({}));
   return { ...res, seguidores: c.followers_count };
 }
 
-async function facebook(videos) {
+async function facebook(videos, cfg) {
   const res = await porVideo(videos, async (v) => {
     const m = valores(await graph(cfg, 'GET', `${v.ref}/video_insights`)); // sin `metric` devuelve todas las disponibles
     const s = await graph(cfg, 'GET', v.ref, { fields: 'likes.limit(0).summary(true),comments.limit(0).summary(true)' }).catch(() => ({}));
@@ -86,23 +86,23 @@ async function facebook(videos) {
       segMedio: redondear(seg), pctVisto: retencion(seg, v.segundos),
     };
   });
-  const c = await graph(cfg, 'GET', process.env.META_PAGE_ID, { fields: 'followers_count' }).catch(() => ({}));
+  const c = await graph(cfg, 'GET', requerir('META_PAGE_ID')[0], { fields: 'followers_count' }).catch(() => ({}));
   return { ...res, seguidores: c.followers_count };
 }
 
 const FUENTES = { youtube, facebook, instagram };
 
-await conCandado('metricas', 30, async () => {
-  const met = leerJSON(ARCHIVO, { videos: {}, serie: [], cuentas: {}, errores: {} });
-  const cola = leerCola();
+async function actualizar() {
+  await cargarCredenciales();
+  const { cfg, cola, met } = await leer(() => ({ cfg: config(), cola: leerCola(), met: dato('ajustes', 'metricas') ?? { videos: {}, serie: [], cuentas: {}, errores: {} } }));
   let leidas = 0;
-  for (const [p, leer] of Object.entries(FUENTES)) {
+  for (const [p, leerDe] of Object.entries(FUENTES)) {
     const publicados = cola
       .filter((i) => i.plataformas[p]?.estado === 'ok' && i.plataformas[p].id)
       .map((i) => ({ id: i.id, ref: i.plataformas[p].id, publicado: i.plataformas[p].publicado, segundos: i.segundos }));
     if (!publicados.length) { delete met.errores[p]; continue; }
     try {
-      const { videos, seguidores, aviso } = await leer(publicados);
+      const { videos, seguidores, aviso } = await leerDe(publicados, cfg);
       for (const [id, m] of Object.entries(videos)) (met.videos[id] ??= {})[p] = m;
       if (seguidores !== undefined) met.cuentas[p] = { seguidores };
       if (aviso) met.errores[p] = aviso;
@@ -122,6 +122,17 @@ await conCandado('metricas', 30, async () => {
     met.serie = [...met.serie.filter((s) => s.fecha !== hoy), { fecha: hoy, totales }];
     met.actualizado = new Date().toISOString();
   }
-  escribirJSON(ARCHIVO, met);
+  await escribir(() => guardarDato('ajustes', 'metricas', met));
   if (!leidas && !Object.keys(met.errores).length) log('Todavía no hay videos publicados: nada que medir.');
+}
+
+await comando(async () => {
+  const uid = await usuarioPedido();
+  for (const u of await usuariosActivos()) {
+    if (uid && u.id !== uid) continue;
+    try { await conUsuario(u.id, () => conCandado('metricas', actualizar)); } catch (e) {
+      log(`Error (${u.correo}): ${e.message}`);
+      process.exitCode = 1;
+    }
+  }
 });

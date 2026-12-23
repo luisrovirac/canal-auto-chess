@@ -11,12 +11,12 @@ import zlib from 'zlib';
 import readline from 'readline';
 import { Readable, Transform } from 'stream';
 import { Worker } from 'worker_threads';
-import { DATA, config, log } from './lib/util.mjs';
+import { DATA, configBase, log } from './lib/util.mjs';
 
 const URL_DB = 'https://database.lichess.org/lichess_db_puzzle.csv.zst';
 const ZST = path.join(DATA, 'lichess', 'lichess_db_puzzle.csv.zst');
 const BANCO = path.join(DATA, 'banco.jsonl');
-const f = config().banco;
+const f = configBase().banco;
 
 if (!fs.existsSync(ZST) || process.argv.includes('--descargar')) {
   log('Descargando base de Lichess (~300 MB)…');
