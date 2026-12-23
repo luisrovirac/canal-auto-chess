@@ -34,16 +34,20 @@ Ajustes en `config/automatizacion.json`: `horas` (3–6 entradas = videos al dí
 
 ## Panel
 
-**Lanzar las etapas**: en Resumen y en Videos hay dos tarjetas, *Etapa 1 · Definir el reto* y *Etapa 2 · Crear el video*. Dentro de cada video están las mismas dos, para ese video.
+**Lanzar las etapas**: en Resumen y en Videos hay tres tarjetas: *Pack de videos*, *Etapa 1 · Definir el reto* y *Etapa 2 · Crear el video*. Dentro de cada video están las dos etapas, para ese video.
+
+**Pack de videos** (Resumen o Videos → Crear un pack): crea hasta 28 de una vez turnando los tipos de reto (mate, brillante, final, ventaja, mate…). Los tipos salen de `config/tipos.json` (solo los activos): se marcan los que se quieran y se ordenan arrastrando. El reparto *Normal* sigue ese orden hueco a hueco; *Al azar cada día* sortea, día por día, en qué horario va cada uno de sus retos (se ve antes de crear y se puede volver a sortear). Van a los primeros huecos libres desde ahora o, si se desmarca esa casilla, desde una fecha y una hora; nunca mueven ni pisan los ya programados. Las horas son las de Ajustes. Con *Etapa 1* solo se definen; con *Etapa 2* se crea también el video, que queda sin revisar. En la terminal: `pnpm generar --etapa 1 --huecos 2026-12-27_13:00,2026-12-27_17:00 --tipos final,mate`.
 
 **Tipos de reto** (panel → Tipos de reto, `config/tipos.json`): Mate, Jugada brillante, Final y Lograr ventaja, y los que se añadan. Cada uno dice qué etiquetas de Lichess pide y excluye, cuántas jugadas tiene la solución y con qué frecuencia sale. Las frases se reparten en Opciones con «Vale para» (campo `tipos` de cada opción; sin él, vale para todos). En el JSON del reto: `tipo` y `remate` (el rótulo de la última jugada); sin ellos, es un mate.
 Los mates se comprueban aquí; en los demás se confía en la solución de Lichess, que ya la analizó con un motor. Una posición propia sin mate no se puede comprobar: el panel avisa.
 
-**Definir reto** (panel → Definir reto): se elige el tipo, la posición, los textos y la portada; lo que quede «Al azar» sale de las opciones activas. En la terminal: `pnpm generar --etapa 1 --tipo final --jugadas 3`.
+**Definir reto** (panel → Definir reto): se elige el tipo, la posición, los textos y la portada; lo que quede «Al azar» sale de las opciones activas. Con **Cuántos retos** (hasta 28) se definen varios de una vez: llenan los huecos libres desde la fecha y la hora elegidas, aunque sean de varios días. En la terminal: `pnpm generar --etapa 1 --tipo final --jugadas 3`.
 
-**Portadas**: en Opciones → *Estilos*, *Piezas* y *Colores de portada* se ve cada una y se activa o desactiva para los retos nuevos. En un reto se eligen con imágenes, y **Probar la portada** la crea con sus textos sin guardar nada (`out/prueba-<id>.png`). En el JSON: `portada.variante`, `portada.pieza` (rey, dama, torre, caballo, alfil) y `portada.color` (blancas, negras). Los estilos Zoom, Tablero y Mitad enseñan la posición y no usan pieza ni color.
+**Portadas**: en Opciones → *Estilos*, *Piezas* y *Colores de portada* se ve cada una y se activa o desactiva para los retos nuevos. En un reto se eligen con imágenes, y **Probar la portada** la crea con sus textos sin guardar nada (`out/prueba-<id>.png`). En el JSON: `portada.variante`, `portada.pieza` (rey, dama, torre, caballo, alfil) y `portada.color` (blancas, negras). Los estilos Zoom, Tablero y Mitad enseñan la posición y no usan pieza ni color. El acento de los estilos planos (Zoom, Pieza grande, Tablero y Mitad) es lima `#c8f031`, en `src/Portada.tsx`; si se cambia, hay que rehacer las muestras con `pnpm muestras`.
 
 `pnpm panel` → http://localhost:4600. Sirve para revisar, editar, aprobar o desaprobar, crear y borrar videos, ver los días cubiertos y las métricas. El panel no publica: eso lo hace `publicar.mjs` desde el cron.
+
+Al abrir un video, la columna de al lado muestra el mismo grupo elegido en Videos (por ejemplo, «Etapa 1 · sin revisar») para pasar de uno a otro sin volver atrás. El grupo se cambia ahí mismo; si hay cambios sin guardar, avisa antes de salir.
 
 ### Etapas y estados
 
@@ -62,6 +66,7 @@ Además: *desaprobado*, *publicado*, *publicado en parte* y *con errores*. Edita
 - **Pausa** (`publicacion.activa` en la configuración): mientras esté en `false`, el cron no publica nada. Solo se salta con `pnpm publicar --id X --ya`.
 - **Aprobación** (`publicacion.requiereAprobacion`): lo que no esté aprobado no sale. Editar un video anula su aprobación.
 - **Fuera de hora** (`publicacion.retrasoMaxHoras`, 6): un video con más retraso no sale solo; hay que darle otra fecha. Evita una ráfaga al quitar la pausa.
+- **Reprogramar los atrasados** (Resumen y Videos): pasa los videos cuya hora ya pasó a los primeros huecos libres, en orden, y enseña las fechas antes de aplicarlas. No incluye los que todavía van a salir solos, los desaprobados ni los publicados en parte.
 - **Desde otro equipo de la red**: pon `PANEL_CLAVE=...` en `.env` y arranca con `PANEL_HOST=0.0.0.0`. La conexión no va cifrada: úsalo solo en tu red local, no lo abras a internet.
 
 ## Configuración única de cuentas
@@ -122,6 +127,19 @@ La subida directa de Instagram falla con `Meta subida 500` desde el 22 de diciem
 El video es público con un nombre aleatorio durante unos minutos. También se puede dar un enlace propio: `pnpm publicar --id <id> --ya --solo instagram --video-url https://...mp4`.
 
 Límites de Meta: Instagram admite unas 100 publicaciones por API cada 24 h y los Reels de Facebook, 30. Con 6 al día sobra.
+
+## Windows (pruebas en el PC)
+
+El equivalente del cron es una tarea del Programador de tareas, `AjedrezCanal-Publicar`, que ejecuta `publicar.mjs` cada 10 minutos.
+
+| Comando | Qué hace |
+|---|---|
+| `pnpm tarea instalar -Simular` | Instala la tarea en simulación: apunta qué publicaría, sin publicar |
+| `pnpm tarea instalar` | La instala de verdad (sustituye a la simulada). **Publica en las cuentas reales** |
+| `pnpm tarea estado` | Modo, última y próxima ejecución, y últimas líneas del registro |
+| `pnpm tarea quitar` | La borra |
+
+Registro: `data/publicar.log`. La tarea solo corre con tu sesión de Windows abierta y el PC encendido, sin suspender; al volver, publica lo vencido si no supera `retrasoMaxHoras`. Quítala antes de activar el cron del servidor: cada equipo tiene su propia cola y se publicaría dos veces.
 
 ## Servidor Linux
 

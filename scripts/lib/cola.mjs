@@ -76,6 +76,22 @@ export function siguienteHueco(cola, cfg, ahora = new Date()) {
   return null;
 }
 
+// Nuevo hueco para cada video cuya hora ya pasó, en orden: del más antiguo al más reciente, en los primeros huecos libres.
+// No toca los que todavía van a salir solos (publicación activa, aprobados y dentro del retraso permitido).
+export function planReprogramar(cola, cfg, ahora = new Date()) {
+  const saldraSolo = (i) => reglas(cfg).activa && !atrasado(i, cfg, ahora) && !impedimento(i, cfg);
+  const ocupacion = [...cola];
+  const plan = [];
+  for (const i of cola) {
+    if (i.estado !== 'pendiente' || new Date(i.publicarEn) > ahora || saldraSolo(i)) continue;
+    const hueco = siguienteHueco(ocupacion, cfg, ahora);
+    if (!hueco) break;
+    ocupacion.push({ ...i, ...hueco });
+    plan.push({ id: i.id, ...hueco });
+  }
+  return plan;
+}
+
 // Cuántos días de publicación hay cubiertos y hasta qué fecha.
 //   listos: lo que saldría tal como está · conPendientes: si además se aprobara todo lo que falta por revisar.
 // Un día cuenta si tiene todos sus huecos; el recuento se corta en el primer día incompleto.

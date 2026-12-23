@@ -1,19 +1,44 @@
 {
-  "publicacion": { "activa": false, "requiereAprobacion": true, "retrasoMaxHoras": 6 },
-  "horas": ["09:00", "13:00", "17:00", "20:30"],
+  "publicacion": {
+    "activa": true,
+    "requiereAprobacion": true,
+    "retrasoMaxHoras": 6
+  },
+  "horas": [
+    "09:00",
+    "13:00",
+    "17:00",
+    "20:30"
+  ],
   "diasDeColchon": 1,
   "banco": {
-    "mates": [2, 3],
+    "mates": [
+      2,
+      3
+    ],
     "ratingMin": 1100,
     "ratingMax": 2300,
     "popularidadMin": 85,
     "jugadasMin": 800,
-    "otros": { "max": 300000, "popularidadMin": 90, "jugadasSolucionMax": 5 }
+    "otros": {
+      "max": 300000,
+      "popularidadMin": 90,
+      "jugadasSolucionMax": 5
+    }
   },
   "plataformas": {
-    "youtube": { "activa": true, "privacidad": "public", "categoria": "20" },
-    "facebook": { "activa": true },
-    "instagram": { "activa": true, "compartirEnFeed": true }
+    "youtube": {
+      "activa": true,
+      "privacidad": "public",
+      "categoria": "20"
+    },
+    "facebook": {
+      "activa": true
+    },
+    "instagram": {
+      "activa": true,
+      "compartirEnFeed": true
+    }
   },
   "metaApiVersion": "v25.0",
   "reintentosMax": 5,

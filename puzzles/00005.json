@@ -21,8 +21,8 @@
     },
     {
       "jugada": "Ka3",
-      "texto": "El rey escapa a a3, no hay otra.",
-      "retraso": 0.94
+      "texto": "El rey quiere huir via a3.",
+      "retraso": 1.34
     },
     {
       "jugada": "Qb4+",

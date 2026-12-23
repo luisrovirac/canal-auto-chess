@@ -15,11 +15,12 @@ type Props = {
   anim?: { desde: string; hasta: string; p: number }; // jugada en curso sobre `fen`
   ultima?: { desde: string; hasta: string; t: number; insignia?: string }; // última jugada terminada, t = frames desde que aterrizó
   jaque?: string | null;
+  colorJaque?: string;
   mate?: boolean;
   frame: number;
 };
 
-export const Board: React.FC<Props> = ({ size, fen, blancasAbajo, anim, ultima, jaque, mate, frame }) => {
+export const Board: React.FC<Props> = ({ size, fen, blancasAbajo, anim, ultima, jaque, colorJaque = '#ff2a40', mate, frame }) => {
   const sq = size / 8;
   const piezas = useMemo(() => new Chess(fen).board().flat().filter((p) => p !== null), [fen]);
   const xy = (casilla: string) => {
@@ -43,7 +44,7 @@ export const Board: React.FC<Props> = ({ size, fen, blancasAbajo, anim, ultima, 
       casillas.push(
         <div key={nombre} style={{ position: 'absolute', left: c * sq, top: r * sq, width: sq, height: sq, opacity: a, background: oscura ? OSCURA : CLARA }}>
           {marcas.includes(nombre) && <div style={{ position: 'absolute', inset: 0, background: ACENTO }} />}
-          {jaque === nombre && <div style={{ position: 'absolute', inset: 0, background: '#ff2a40' }} />}
+          {jaque === nombre && <div style={{ position: 'absolute', inset: 0, background: colorJaque }} />}
           {c === 0 && <span style={{ position: 'absolute', left: 9, top: 5, fontSize: sq * 0.17, fontWeight: 700, color: tinta }}>{fila}</span>}
           {r === 7 && <span style={{ position: 'absolute', right: 9, bottom: 3, fontSize: sq * 0.17, fontWeight: 700, color: tinta }}>{String.fromCharCode(97 + col)}</span>}
         </div>,

@@ -3,6 +3,7 @@ import { vistaMetricas } from './metricas.js';
 import { vistaOpciones } from './opciones.js';
 import { vistaTipos } from './tipos.js';
 import { vistaDefinir } from './definir.js';
+import { vistaPack } from './pack.js';
 import { tablero, visorTablero } from './tablero.js';
 import { elegirPortada, muestra } from './portadas.js';
 
@@ -95,6 +96,7 @@ export async function hacer(metodo, ruta, cuerpo, mensaje) {
     const d = await pedir(metodo, ruta, cuerpo);
     if (mensaje) avisar(mensaje);
     await refrescar(false);
+    programar(); // si se lanzó una tarea, seguirla ya de cerca
     return d;
   } catch (e) {
     avisar(e.message, '--error');
@@ -112,9 +114,11 @@ async function refrescar(pintarVista = true) {
     E = d;
     firma = nueva;
     pintarMenu();
+    pintarLista();
     pintarTarea();
     const ocupado = sucio || $('#dialogo').open || $('#vista').contains(document.activeElement) && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || [...document.querySelectorAll('video')].some((v) => !v.paused);
-    if (pintarVista && cambio && !ocupado && !['definir', 'tipos'].includes(ruta()[0])) pintar(); // en esas dos se perdería lo que se está escribiendo
+    const vacia = !$('#vista').firstChild; // primera carga
+    if (pintarVista && cambio && !ocupado && (vacia || !['definir', 'pack', 'tipos'].includes(ruta()[0]))) pintar(); // en esas se perdería lo que se está escribiendo
   } catch (e) {
     if (!sinConexion) avisar(e.message, '--error');
     sinConexion = true;
@@ -122,9 +126,14 @@ async function refrescar(pintarVista = true) {
   }
 }
 const enMarcha = () => E?.tareas.some((t) => ['espera', 'marcha'].includes(t.estado));
+let reloj;
+function programar() {
+  clearTimeout(reloj);
+  reloj = setTimeout(bucle, enMarcha() ? 2500 : 20_000);
+}
 async function bucle() {
   await refrescar();
-  setTimeout(bucle, enMarcha() ? 2500 : 20_000);
+  programar();
 }
 
 // ───────────────────────── menú, tareas y diálogos ─────────────────────────
@@ -136,7 +145,7 @@ function pintarMenu() {
   $('#menu').replaceChildren(
     h('div.marca', null, h('img', { src: '/icono.svg', alt: '' }), h('div', null, 'Panel del canal', h('small', null, 'Retos de ajedrez'))),
     ...SECCIONES.map(([r, ico, t]) =>
-      h('a', { href: `#/${r}`, title: t, 'aria-label': t, 'aria-current': r === act ? 'page' : null }, icono(ico), h('span', null, t), r === 'videos' && n > 0 && h('span.tag.n', { style: color('--aviso'), title: `${n} sin revisar` }, n))),
+      h('a', { href: `#/${r}`, title: t, 'aria-label': t, 'aria-current': r === (act === 'pack' ? 'videos' : act) ? 'page' : null }, icono(ico), h('span', null, t), r === 'videos' && n > 0 && h('span.tag.n', { style: color('--aviso'), title: `${n} sin revisar` }, n))),
     h('button.pie', {
       title: 'Cambiar tema', 'aria-label': 'Cambiar tema',
       onclick() {
@@ -194,8 +203,24 @@ export const opciones = (lista, valor) => lista.map(([v, t]) => h('option', { va
 export function selectorHueco(fecha, hora, conTodos) {
   const f = h('input', { type: 'date', value: fecha, required: true });
   const horas = [...new Set([...E.config.horas, ...(hora ? [hora] : [])])].sort().map((x) => [x, x]);
-  const s = h('select', null, opciones(conTodos ? [['', 'Todos los huecos libres del día'], ...horas] : horas, hora ?? ''));
+  const s = h('select', null, opciones(conTodos ? [['', 'Desde el primer hueco libre del día'], ...horas] : horas, hora ?? ''));
   return { nodo: h('div.dos', null, campo('Fecha', f), campo('Hora', s)), valor: () => ({ fecha: f.value, hora: s.value }) };
+}
+
+// Los `n` primeros huecos libres desde una fecha y una hora ('' = desde el principio del día), con las horas configuradas.
+export function huecosLibres({ fecha, hora = '' }, n) {
+  const ocupados = new Set(E.items.filter((i) => i.revision !== 'desaprobado').map((i) => `${i.fecha} ${i.hora}`));
+  const [y, m, d] = fecha.split('-').map(Number);
+  const r = [];
+  for (let k = 0; k < 400 && r.length < n; k++) {
+    const t = new Date(y, m - 1, d + k);
+    const f = [t.getFullYear(), String(t.getMonth() + 1).padStart(2, '0'), String(t.getDate()).padStart(2, '0')].join('-');
+    for (const x of [...new Set([...E.config.horas, ...(k === 0 && hora ? [hora] : [])])].sort()) {
+      const [H, M] = x.split(':');
+      if (r.length < n && !(k === 0 && x < hora) && !ocupados.has(`${f} ${x}`) && new Date(t.getFullYear(), t.getMonth(), t.getDate(), +H, +M) > new Date()) r.push({ fecha: f, hora: x });
+    }
+  }
+  return r;
 }
 
 // Tipo de reto y número de jugadas, que depende del tipo. '' = al azar.
@@ -233,6 +258,21 @@ function dialogoMover(i) {
   const hueco = selectorHueco(usar.fecha, usar.hora);
   dialogo(`Cambiar fecha del ${i.id}`, [hueco.nodo, h('p.mini', null, `Primer hueco libre: ${dia(s.fecha)} a las ${s.hora}.`)], 'Mover', () => hacer('POST', `videos/${i.id}/mover`, hueco.valor(), 'Fecha cambiada'));
 }
+
+function dialogoReprogramar() {
+  const plan = E.reprogramar;
+  dialogo('Reprogramar los atrasados', [
+    h('p.sec', null, 'Pasan a los primeros huecos libres, del más antiguo al más reciente. Los demás videos no se mueven.'),
+    h('div', { style: 'max-height:50vh;overflow:auto' }, plan.map((x) => {
+      const i = E.items.find((y) => y.id === x.id);
+      return h('div.fila', { style: 'padding:6px 0;justify-content:flex-start' }, h('b', { style: 'font-weight:500' }, x.id), h('span.sec', null, `${dia(i.fecha)}, ${i.hora} →`), h('span', null, `${dia(x.fecha)}, ${x.hora}`));
+    })),
+  ], 'Reprogramar', () => hacer('POST', 'reprogramar', { plan }, plural(plan.length, 'video reprogramado', 'videos reprogramados')));
+}
+// Los que pasaron su hora y no van a salir solos.
+const avisoAtrasados = () => E.reprogramar?.length > 0 && h('div.aviso', { style: color('--aviso') },
+  h('div', null, h('b', null, `${plural(E.reprogramar.length, 'video pasó', 'videos pasaron')} su hora sin publicarse: `), E.reprogramar.map((x) => x.id).join(', '), '.'),
+  h('button.b', { onclick: dialogoReprogramar }, 'Reprogramar los atrasados'));
 
 function dialogoBorrar(i) {
   dialogo(`Borrar el video ${i.id}`, h('p.sec', null, 'Se borran el video, la portada, la voz y sus textos. No se puede deshacer. Si solo quieres que no se publique, desapruébalo.'), 'Borrar', async () => {
@@ -290,13 +330,16 @@ function calendario() {
 }
 
 const PASOS = ['e1-sin-revisar', 'e1-revisado', 'e2-sin-revisar', 'e2-revisado', 'e2-aprobado'];
-// Las dos etapas, siempre a la vista: qué hace cada una y su botón.
+// El pack y las dos etapas, siempre a la vista: qué hace cada uno y su botón.
 function etapas() {
   const n = (rev) => E.items.filter((i) => i.revision === rev && !enTarea(i.id)).length;
   const listos = n('e1-revisado');
   const porRevisar = n('e1-sin-revisar');
   const ver = (k, t) => h('a.b', { href: '#/videos', onclick() { filtros.videos = k; if (ruta()[0] === 'videos') pintar(); } }, t);
-  return h('div.etapas', null,
+  return h('div.etapas.tres', null,
+    h('section.tarjeta', null, h('h2', null, 'Pack de videos'),
+      h('p.sec', null, 'Crea varios de una vez, turnando los tipos de reto en el orden que quieras, y les asigna fecha y hora.'),
+      h('div.fila', null, h('a.b.pri', { href: '#/pack' }, 'Crear un pack'))),
     h('section.tarjeta', null, h('h2', null, 'Etapa 1 · Definir el reto'),
       h('p.sec', null, 'Elige el tipo de reto, la posición, los textos y la portada. No crea el video ni gasta ElevenLabs.'),
       h('div.fila', null, h('a.b.pri', { href: '#/definir' }, 'Definir un reto'),
@@ -314,7 +357,6 @@ const proceso = () => h('div.proceso', null, PASOS.map((k) => h('a', { href: '#/
 function vistaResumen() {
   const { listos, conPendientes, dias } = E.cobertura;
   const porRevisar = E.items.filter(sinRevisar);
-  const fuera = E.items.filter((i) => i.atrasado);
   const conError = E.items.filter((i) => i.revision === 'con-errores');
   const semana = dias.slice(0, 7);
   const vacios = semana.reduce((s, d) => s + Math.max(0, d.huecos - d.listos - d.pendientes), 0);
@@ -324,8 +366,7 @@ function vistaResumen() {
     h('div.cab', null, h('h1', null, 'Resumen')),
     avisoPublicacion(),
     etapas(),
-    fuera.length > 0 && h('div.aviso', { style: color('--aviso') }, h('div', null, h('b', null, `${plural(fuera.length, 'video se quedó', 'videos se quedaron')} fuera de hora. `), 'No se publican solos: dales otra fecha.'),
-      h('button.b', { onclick: () => dialogoMover(fuera[0]) }, `Mover el ${fuera[0].id}`)),
+    avisoAtrasados(),
     conError.length > 0 && h('div.aviso', { style: color('--error') }, h('div', null, h('b', null, `${plural(conError.length, 'video falló', 'videos fallaron')} al publicarse.`)), h('a.b', { href: `#/videos/${conError[0].id}` }, 'Ver el error')),
     h('div.resumen', null,
       h('div.tarjeta.heroe', null,
@@ -361,13 +402,54 @@ const GRUPOS = [
   ['desaprobado', 'Desaprobados', (i) => i.revision === 'desaprobado'],
   ['todos', 'Todos', () => true],
 ];
+// Los videos del grupo elegido, en el orden en que se muestran.
+function listaDe(clave) {
+  const lista = E.items.filter(GRUPOS.find(([k]) => k === clave)[2]);
+  return ['publicado', 'todos', 'desaprobado'].includes(clave) ? lista.reverse() : lista;
+}
+
+// Columna junto a la ficha de un video: el mismo grupo elegido en Videos, para saltar de uno a otro sin volver atrás.
+let firmaLista = '';
+let idLista = null;
+function pintarLista(forzar) {
+  const caja = $('#lista');
+  const [r, id] = ruta();
+  caja.hidden = r !== 'videos' || !id;
+  if (caja.hidden) { idLista = null; return; }
+  filtros.videos ??= GRUPOS.find(([, , f]) => E.items.some((i) => i.id === id && f(i)))?.[0] ?? 'todos';
+  const clave = filtros.videos;
+  const lista = listaDe(clave);
+  const cuentas = GRUPOS.map(([k, t, f]) => [k, `${t} (${E.items.filter(f).length})`]);
+  const nueva = JSON.stringify([id, clave, cuentas, lista, lista.map((i) => enTarea(i.id))]);
+  // sin cambios no se toca, para no perder el foco ni cerrar el desplegable
+  if (!forzar && (nueva === firmaLista || caja.contains(document.activeElement) && document.activeElement.tagName === 'SELECT')) return;
+  firmaLista = nueva;
+  const foco = caja.contains(document.activeElement) ? document.activeElement.getAttribute('href') ?? 'select' : null;
+  const previa = caja.querySelector('nav');
+  const [x, y] = [previa?.scrollLeft ?? 0, previa?.scrollTop ?? 0];
+  const nav = h('nav', { 'aria-label': 'Videos del grupo' }, lista.length ? lista.map((i) => h('a', { href: `#/videos/${i.id}`, 'aria-current': i.id === id ? 'page' : null },
+    i.versionPortada ? h('img', { src: media(i, 'png'), alt: '', loading: 'lazy' }) : h('span.mini-t', null, i.fen && tablero(i.fen)),
+    h('span.d', null,
+      h('span.fila', null, h('b', null, i.id), enTarea(i.id) && h('span.giro', { title: 'En proceso' })),
+      h('span.t', null, i.etapa === 1 ? i.gancho : i.textos.titulo),
+      h('span.mini', null, `${dia(i.fecha)}, ${i.hora}`),
+      ['todos', 'publicado'].includes(clave) && etiquetaRev(i), i.necesitaRender && etiqueta('Sin regenerar', '--aviso'), i.atrasado && etiqueta('Fuera de hora', '--aviso')))) : h('p.mini', null, 'No hay nada en esta lista.'));
+  // cambiar de grupo solo repinta la columna: lo que se esté editando no se pierde
+  const grupo = h('select', { 'aria-label': 'Qué videos mostrar', onchange() { filtros.videos = grupo.value; pintarLista(true); } }, opciones(cuentas, clave));
+  caja.replaceChildren(grupo, nav);
+  nav.scrollTo(x, y);
+  if (foco) (foco === 'select' ? grupo : [...nav.children].find((a) => a.getAttribute('href') === foco))?.focus({ preventScroll: true });
+  if (idLista !== id) nav.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  idLista = id;
+}
+
 function vistaVideos() {
   filtros.videos ??= E.items.find(sinRevisar)?.revision ?? 'todos';
-  const [clave, , filtro] = GRUPOS.find(([k]) => k === filtros.videos);
-  const lista = E.items.filter(filtro);
-  if (['publicado', 'todos', 'desaprobado'].includes(clave)) lista.reverse();
+  const clave = filtros.videos;
+  const lista = listaDe(clave);
   return [
     h('div.cab', null, h('h1', null, 'Videos')),
+    avisoAtrasados(),
     etapas(),
     h('div.pest', null, GRUPOS.map(([k, t, f]) => h('button', { 'aria-pressed': String(k === clave), onclick() { filtros.videos = k; pintar(); } }, `${t} ${E.items.filter(f).length}`))),
     lista.length ? h('div.rejilla', null, lista.map(ficha)) : h('div.tarjeta.vacio-msg', null, 'No hay nada en esta lista.'),
@@ -556,6 +638,13 @@ async function vistaDetalle(id) {
       : pasoEtapa(2, 'Crear el video', fijo ? 'Hecha: el video ya está publicado.' : 'El video está creado. En ElevenLabs solo se pagan las frases nuevas.',
         h('button.b', { type: 'button', disabled: trabajando, onclick: () => actuar('producir', 'Regenerando…') }, 'Crear el video de nuevo')));
 
+  const notas = [
+    i.nota && h('div.aviso', { style: color('--error') }, h('div', null, h('b', null, 'Nota: '), i.nota)),
+    trabajando && h('div.aviso', { style: color('--info') }, h('span.giro'), h('div', null, e1 ? 'Trabajando en este reto. No se puede editar hasta que termine.' : 'Regenerando. Lo que ves es la versión anterior.')),
+    avisos.length > 0 && h('div.aviso', { style: color('--aviso') }, h('div', null, h('b', null, 'Revisa esto:'), h('ul', { style: 'margin:4px 0 0;padding-left:20px' }, avisos.map((a) => h('li', null, a))))),
+    i.necesitaRender && !trabajando && h('div.aviso', { style: color('--aviso') }, h('div', null, h('b', null, 'El video no incluye los últimos cambios. '), 'Regenéralo para poder aprobarlo.'), h('button.b', { onclick: () => actuar('producir', 'Regenerando…') }, 'Regenerar')),
+  ].filter(Boolean);
+
   const plats = Object.entries(i.plataformas);
   const seccion = (t, nota, ...hijos) => h('section.tarjeta', null, h('fieldset.form', { disabled: fijo || trabajando }, h('h2', null, t), nota && h('p.mini', null, nota), hijos));
   return [
@@ -565,14 +654,12 @@ async function vistaDetalle(id) {
     h('div.fila', null, etiquetaRev(i), i.atrasado && etiqueta('Fuera de hora: cámbiale la fecha', '--aviso'),
       h('span.sec', null, [i.reto, i.bando, i.rating && `dificultad ${i.rating}`, i.segundos && `${i.segundos} s`].filter(Boolean).join(' · ')),
       p?.origen?.id && h('a', { href: `https://lichess.org/training/${encodeURIComponent(p.origen.id)}`, target: '_blank', rel: 'noreferrer' }, 'Comprobar en Lichess')),
-    i.nota && h('div.aviso', { style: color('--error') }, h('div', null, h('b', null, 'Nota: '), i.nota)),
-    trabajando && h('div.aviso', { style: color('--info') }, h('span.giro'), h('div', null, e1 ? 'Trabajando en este reto. No se puede editar hasta que termine.' : 'Regenerando. Lo que ves es la versión anterior.')),
-    avisos.length > 0 && h('div.aviso', { style: color('--aviso') }, h('div', null, h('b', null, 'Revisa esto:'), h('ul', { style: 'margin:4px 0 0;padding-left:20px' }, avisos.map((a) => h('li', null, a))))),
-    i.necesitaRender && !trabajando && h('div.aviso', { style: color('--aviso') }, h('div', null, h('b', null, 'El video no incluye los últimos cambios. '), 'Regenéralo para poder aprobarlo.'), h('button.b', { onclick: () => actuar('producir', 'Regenerando…') }, 'Regenerar')),
-    decidible && lanzar,
     h('div.revisar', null,
+      // los avisos y las etapas van al lado, no encima: así el video y sus botones caben en la pantalla
+      notas.length > 0 && h('div.notas', null, notas),
       h('div.visor', null, pest, caja, decidir),
       h('div.form', { style: 'gap:20px', oninput: alEditar },
+        decidible && lanzar,
         plats.length > 0 && h('section.tarjeta', null, h('h2', null, 'Publicación'), plats.map(([k, e]) => h('div.fila', { style: 'padding:6px 0' },
           h('b', { style: 'font-weight:500;min-width:80px' }, NOMBRE[k]), etiqueta(...(e.estado === 'ok' ? ['Publicado', '--ok', '✓'] : e.estado === 'fallido' ? ['Falló', '--error', '!'] : ['Pendiente', '--aviso', '●'])),
           e.url && /^https:/.test(e.url) && h('a', { href: e.url, target: '_blank', rel: 'noreferrer' }, 'Abrir'),
@@ -649,7 +736,7 @@ export async function pintar() {
   const [r, id] = ruta();
   let nodos;
   try {
-    nodos = r === 'videos' ? (id ? await vistaDetalle(id) : vistaVideos()) : r === 'metricas' ? vistaMetricas() : r === 'ajustes' ? vistaAjustes() : r === 'opciones' ? await vistaOpciones(id) : r === 'tipos' ? await vistaTipos() : r === 'definir' ? await vistaDefinir(id) : vistaResumen();
+    nodos = r === 'videos' ? (id ? await vistaDetalle(id) : vistaVideos()) : r === 'metricas' ? vistaMetricas() : r === 'ajustes' ? vistaAjustes() : r === 'opciones' ? await vistaOpciones(id) : r === 'tipos' ? await vistaTipos() : r === 'definir' ? await vistaDefinir(id) : r === 'pack' ? vistaPack() : vistaResumen();
   } catch (e) {
     nodos = [h('div.tarjeta.vacio-msg', null, e.message, h('a.b', { href: '#/videos' }, 'Volver a Videos'))];
   }
@@ -668,6 +755,7 @@ addEventListener('hashchange', () => {
   sucio = false;
   anterior = location.hash;
   pintarMenu();
+  pintarLista(true);
   pintar();
   scrollTo(0, 0);
 });

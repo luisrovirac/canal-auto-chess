@@ -11,7 +11,7 @@ import readline from 'readline';
 import { spawn } from 'child_process';
 import { Chess } from 'chess.js';
 import { ROOT, DATA, OUT, cargarEnv, config, leerJSON, escribirJSON, momento, conCandado } from '../scripts/lib/util.mjs';
-import { leerCola, leerItem, guardarItem, archivoItem, reglas, revision, etapa, atrasado, impedimento, impedimentoProducir, quitarVistoBueno, cobertura, siguienteHueco, recalcularEstado, publicadoEnAlguna } from '../scripts/lib/cola.mjs';
+import { leerCola, leerItem, guardarItem, archivoItem, reglas, revision, etapa, atrasado, impedimento, impedimentoProducir, quitarVistoBueno, cobertura, siguienteHueco, planReprogramar, recalcularEstado, publicadoEnAlguna } from '../scripts/lib/cola.mjs';
 import { abrirBanco, archivoPuzzle, comprobar, definir, redefinir } from '../scripts/lib/definir.mjs';
 import { analizarPuzzle, avisosPuzzle, matesDe } from '../scripts/lib/narrar.mjs';
 import { abrirPlantillas, sugerencias } from '../scripts/lib/plantillas.mjs';
@@ -160,6 +160,7 @@ function estado() {
     tipos: tipos.map(({ id, nombre, activo, mezcla }) => ({ id, nombre, activo, jugadas: Object.keys(mezcla).map(Number) })),
     cobertura: cobertura(cola, cfg),
     siguienteHueco: siguienteHueco(cola, cfg),
+    reprogramar: planReprogramar(cola, cfg),
     config: { publicacion: reglas(cfg), horas: cfg.horas, banco: cfg.banco, plataformas: Object.fromEntries(PLATAFORMAS.map((p) => [p, !!cfg.plataformas[p]?.activa])) },
     conexiones: conexiones(),
     metricas: leerJSON(path.join(DATA, 'metricas.json'), null),
@@ -465,28 +466,50 @@ function leerFiltros(b) {
   return { tipo, jugadas: b.jugadas || undefined, ratingMin, ratingMax };
 }
 
-function generar(b) {
-  exigir(esFecha(b.fecha), 'Fecha no válida');
-  const args = ['--fecha', b.fecha];
-  if (b.hora) {
-    exigirHuecoLibre(b.fecha, b.hora);
-    args.push('--hora', b.hora);
-  } else {
-    const ocupadas = new Set(leerCola().filter((i) => i.fecha === b.fecha).map((i) => i.hora));
-    exigir(config().horas.some((h) => !ocupadas.has(h) && momento(b.fecha, h) > new Date()), 'Ese día no tiene huecos libres', 409);
+// Pack: varios retos de tipos distintos. `huecos` = [{ fecha, hora, tipo }], tal como se vieron en pantalla (también el reparto al azar).
+function crearPack(b) {
+  exigir(Array.isArray(b.huecos) && b.huecos.length, 'Indica qué retos crear');
+  const tipos = b.huecos.map((x) => x?.tipo);
+  const activos = leerTipos().filter((t) => t.activo).map((t) => t.id);
+  exigir(tipos.every((id) => activos.includes(id)), 'Alguno de esos tipos ya no existe o está desactivado. Recarga la página.', 409);
+  exigir([1, 2].includes(b.etapa), 'Etapa no válida');
+  return generar({ huecos: b.huecos, soloDefinir: b.etapa === 1 }, tipos);
+}
+
+function generar(b, tipos) { // `tipos`: solo en los packs, uno por hueco
+  const { huecos } = b;
+  exigir(Array.isArray(huecos) && huecos.length >= 1 && huecos.length <= 28, 'Se pueden definir de 1 a 28 retos de una vez');
+  const enCurso = tareas.filter((t) => viva(t) && t.args.includes('--huecos')).flatMap((t) => t.args[t.args.indexOf('--huecos') + 1].split(','));
+  for (const h of huecos) {
+    exigirHuecoLibre(h?.fecha, h?.hora);
+    exigir(!enCurso.includes(`${h.fecha}_${h.hora}`), 'Ya se están definiendo retos para esos huecos: espera a que terminen', 409);
   }
+  const lista = huecos.map((h) => `${h.fecha}_${h.hora}`);
+  exigir(new Set(lista).size === lista.length, 'Hay huecos repetidos');
+  const args = ['--huecos', lista.join(',')];
   const f = leerFiltros(b);
   const { eleccion, segundos } = leerEleccion(b, f.tipo?.id);
   if (f.tipo) args.push('--tipo', f.tipo.id);
+  if (tipos) args.push('--tipos', tipos.join(','));
   if (f.jugadas) args.push('--jugadas', String(f.jugadas));
   if (segundos) args.push('--segundos', String(segundos));
   args.push('--eleccion', JSON.stringify(eleccion));
   args.push('--rating', `${f.ratingMin}-${f.ratingMax}`);
   exigir(fs.existsSync(path.join(DATA, 'banco.jsonl')), 'Falta el banco de puzzles: ejecuta pnpm importar', 409);
-  const cuando = `${b.fecha}${b.hora ? ' ' + b.hora : ''}`;
+  const cuando = lista.length === 1 ? lista[0].replace('_', ' ') : `${tipos ? 'un pack de ' : ''}${lista.length} retos`;
   if (b.soloDefinir) return { tarea: encolar(`Definir ${cuando}`, 'generar.mjs', [...args, '--etapa', '1'], [], 'definir').n };
   exigirVoz();
   return { tarea: encolar(`Generar ${cuando}`, 'generar.mjs', args).n };
+}
+
+// Mueve todos los atrasados a los siguientes huecos libres. Solo aplica el plan que se confirmó en pantalla.
+function reprogramar(b) {
+  exigir(!candadoActivo('publicar'), 'Se está publicando un video ahora mismo. Prueba en unos minutos.', 409);
+  const plan = planReprogramar(leerCola(), config());
+  exigir(plan.length, 'No hay videos atrasados', 409);
+  exigir(igual(plan, b.plan), 'La cola cambió mientras tanto. Vuelve a abrir la ventana para ver las fechas nuevas.', 409);
+  for (const { id, fecha, hora } of plan) guardarItem(Object.assign(leerItem(id), { fecha, hora, publicarEn: momento(fecha, hora).toISOString() }));
+  return { movidos: plan.length };
 }
 
 // Un video desaprobado recupera su sitio si nadie lo ocupó mientras tanto.
@@ -588,6 +611,8 @@ async function api(metodo, partes, cuerpo) {
   if (metodo === 'POST' && recurso === 'videos' && !id) return crear(cuerpo);
   if (metodo === 'POST' && recurso === 'producir') return producirVarios();
   if (metodo === 'POST' && recurso === 'generar') return generar(cuerpo);
+  if (metodo === 'POST' && recurso === 'pack') return crearPack(cuerpo);
+  if (metodo === 'POST' && recurso === 'reprogramar') return reprogramar(cuerpo);
   if (recurso === 'tipos') {
     if (metodo === 'GET') return tiposParaPanel();
     if (metodo === 'POST' && id === 'contar') return contar(cuerpo);

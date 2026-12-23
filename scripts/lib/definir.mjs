@@ -44,13 +44,13 @@ function buscar(banco, tipo, n, { ratingMin, ratingMax }, usados) {
   }
 }
 // Devuelve una función que da puzzles del banco, nuevos y ya comprobados (null = no hay con esos filtros).
-// Sin `tipo`, cada uno sale de un tipo al azar según su frecuencia.
+// Sin `tipo`, cada uno sale de un tipo al azar según su frecuencia. También se puede pedir uno concreto en cada llamada.
 export function abrirBanco({ tipo, jugadas, ratingMin = 0, ratingMax = 9999 } = {}) {
   if (!fs.existsSync(BANCO)) throw new Error('Falta data/banco.jsonl: ejecuta primero  pnpm importar');
   const banco = fs.readFileSync(BANCO, 'utf8').split('\n').filter(Boolean);
   const usados = new Set(leerJSON(USADOS, []));
-  return async function siguiente() {
-    const t = tipo ?? elegirTipo();
+  return async function siguiente(pedido) {
+    const t = pedido ?? tipo ?? elegirTipo();
     for (const n of jugadas ? [jugadas] : jugadasAlAzar(t)) {
       for (let intento = 0; intento < 20; intento++) {
         const b = buscar(banco, t, n, { ratingMin, ratingMax }, usados);

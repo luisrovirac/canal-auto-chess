@@ -1,4 +1,4 @@
-// Portadas: mismas reglas (negro, blanco, gris, un rojo, Inter 900, plano) y 4 composiciones distintas.
+// Portadas: mismas reglas (negro, blanco, gris, un acento lima, Inter 900, plano) y 4 composiciones distintas.
 // La variante sale del id del puzzle (feed variado pero coherente) o de puzzle.portada.variante.
 // Todo lo importante cae dentro de la franja central 1080×1350 (recorte de feed 4:5).
 import React from 'react';
@@ -17,7 +17,7 @@ export const PLANAS = ['zoom', 'rey', 'tablero', 'mitad'] as const;
 export const VARIANTES = [...ESCENAS, ...PLANAS] as const;
 export type Variante = (typeof VARIANTES)[number];
 
-const ROJO = '#ff2a40';
+const LIMA = '#c8f031'; // acento de las portadas planas; encima, siempre texto negro (el rojo es solo del video)
 const W = 1080;
 
 const hash = (s: string) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
@@ -58,7 +58,7 @@ const Reto: React.FC<{ texto: string; color?: string; style?: React.CSSPropertie
   <div style={{ fontSize: 34, fontWeight: 700, letterSpacing: 14, color, ...style }}>{texto}</div>
 );
 
-// tablero ampliado y recortado, centrado en el rey rival (marcado en rojo)
+// tablero ampliado y recortado, centrado en el rey rival (marcado con el acento)
 const Recorte: React.FC<{ p: Puzzle; ancho: number; alto: number; lado: number; foco?: [number, number]; giro?: number }> = ({ p, ancho, alto, lado, foco = [0.5, 0.5], giro = 0 }) => {
   const d = datos(p);
   const cx = d.rx * lado, cy = d.ry * lado;
@@ -67,7 +67,7 @@ const Recorte: React.FC<{ p: Puzzle; ancho: number; alto: number; lado: number; 
   return (
     <div style={{ width: ancho, height: alto, overflow: 'hidden', position: 'relative' }}>
       <div style={{ position: 'absolute', left, top, transformOrigin: `${cx}px ${cy}px`, transform: `rotate(${giro}deg)` }}>
-        <Board size={lado} fen={p.fen} blancasAbajo={d.blancasAbajo} jaque={d.esMate ? d.rey : null} mate frame={1000} />
+        <Board size={lado} fen={p.fen} blancasAbajo={d.blancasAbajo} jaque={d.esMate ? d.rey : null} mate colorJaque={LIMA} frame={1000} />
       </div>
     </div>
   );
@@ -113,7 +113,7 @@ export const Portada: React.FC<{ puzzle: Puzzle; variante?: Variante }> = ({ puz
         <Etiqueta fondo="#000" color="#fff" size={40} style={{ position: 'absolute', top: 330, left: 60, letterSpacing: 10 }}>{d.reto}</Etiqueta>
         <div style={{ position: 'absolute', top: 1090, width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 18, transform: `rotate(${d.signo * -5}deg)` }}>
           <Etiqueta size={cabe(titulo, 800, 210)}>{titulo}</Etiqueta>
-          <Etiqueta fondo={ROJO} color="#fff" size={cabe(d.gancho, 740, 110)}>{d.gancho}</Etiqueta>
+          <Etiqueta fondo={LIMA} size={cabe(d.gancho, 740, 110)}>{d.gancho}</Etiqueta>
         </div>
       </AbsoluteFill>
     );
@@ -124,7 +124,7 @@ export const Portada: React.FC<{ puzzle: Puzzle; variante?: Variante }> = ({ puz
       <AbsoluteFill style={base}>
         <Reto texto={d.reto} color="#8a8a8a" style={{ position: 'absolute', top: 330, width: '100%', textAlign: 'center' }} />
         <div style={{ position: 'absolute', top: 385, width: '100%', textAlign: 'center', fontSize: cabeTitulo(980, lineas.length > 1 ? 155 : 230), fontWeight: 900, letterSpacing: lineas.length > 1 ? -5 : -9, lineHeight: 1 }}>{enLineas}</div>
-        <div style={{ position: 'absolute', left: 170, top: 640, width: 740, height: 740, borderRadius: 70, background: ROJO, transform: `rotate(${d.signo * 7}deg)`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{ position: 'absolute', left: 170, top: 640, width: 740, height: 740, borderRadius: 70, background: LIMA, transform: `rotate(${d.signo * 7}deg)`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <div style={{ width: 660, height: 660, transform: `rotate(${d.signo * -19}deg)` }}>{Dibujo({ svgStyle: { width: '100%', height: '100%' } })}</div>
         </div>
         <div style={{ position: 'absolute', top: 1390, width: '100%', textAlign: 'center', transform: `rotate(${d.signo * -3}deg)` }}>
@@ -139,8 +139,8 @@ export const Portada: React.FC<{ puzzle: Puzzle; variante?: Variante }> = ({ puz
       <AbsoluteFill style={base}>
         <Reto texto={d.reto} color="#8a8a8a" style={{ position: 'absolute', top: 310, left: 64 }} />
         <div style={{ position: 'absolute', top: 360, left: 56, fontSize: cabeTitulo(760, lineas.length > 1 ? 160 : 200), fontWeight: 900, letterSpacing: lineas.length > 1 ? -4 : -8, lineHeight: 1 }}>{enLineas}</div>
-        <div style={{ position: 'absolute', top: 590, left: 60 }}><Board size={960} fen={p.fen} blancasAbajo={d.blancasAbajo} jaque={d.esMate ? d.rey : null} mate frame={1000} /></div>
-        <div style={{ position: 'absolute', top: 300, left: 830, width: 220, height: 220, borderRadius: '50%', background: ROJO, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 104, fontWeight: 900, letterSpacing: -5, textTransform: 'none', transform: `rotate(${d.signo * 10}deg)` }}>{seg}</div>
+        <div style={{ position: 'absolute', top: 590, left: 60 }}><Board size={960} fen={p.fen} blancasAbajo={d.blancasAbajo} jaque={d.esMate ? d.rey : null} mate colorJaque={LIMA} frame={1000} /></div>
+        <div style={{ position: 'absolute', top: 300, left: 830, width: 220, height: 220, borderRadius: '50%', background: LIMA, color: '#000', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 104, fontWeight: 900, letterSpacing: -5, textTransform: 'none', transform: `rotate(${d.signo * 10}deg)` }}>{seg}</div>
         <div style={{ position: 'absolute', top: 1470, width: '100%', textAlign: 'center', transform: `rotate(${d.signo * -4}deg)` }}>
           <Etiqueta size={cabe(d.gancho, 800, 120)}>{d.gancho}</Etiqueta>
         </div>
@@ -156,7 +156,7 @@ export const Portada: React.FC<{ puzzle: Puzzle; variante?: Variante }> = ({ puz
         <div style={{ position: 'absolute', top: 400, left: 62, fontSize: d.num ? 178 : Math.min(178, ...d.base.split(' ').map((w) => cabe(w, 940, 178))), fontWeight: 900, letterSpacing: -8, lineHeight: 0.92 }}>{d.base.split(' ').map((w, i) => <div key={i}>{w}</div>)}</div>
         <div style={{ position: 'absolute', top: 205, right: 50, fontSize: 700, fontWeight: 900, letterSpacing: -30, lineHeight: 1 }}>{d.num}</div>
       </div>
-      <div style={{ position: 'absolute', top: 800, left: -40, width: W + 80, background: ROJO, padding: '26px 0 30px', textAlign: 'center', fontSize: cabe(d.gancho, 940, 112), fontWeight: 900, letterSpacing: -4, lineHeight: 1, transform: `rotate(${d.signo * -3}deg)` }}>{d.gancho}</div>
+      <div style={{ position: 'absolute', top: 800, left: -40, width: W + 80, background: LIMA, color: '#000', padding: '26px 0 30px', textAlign: 'center', fontSize: cabe(d.gancho, 940, 112), fontWeight: 900, letterSpacing: -4, lineHeight: 1, transform: `rotate(${d.signo * -3}deg)` }}>{d.gancho}</div>
     </AbsoluteFill>
   );
 };

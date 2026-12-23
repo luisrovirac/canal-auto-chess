@@ -18,6 +18,7 @@
     "panel": "node panel/server.mjs",
     "rehacer": "node scripts/rehacer.mjs",
     "producir": "node scripts/rehacer.mjs --revisados",
+    "tarea": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/windows/tarea.ps1",
     "metricas": "node scripts/metricas.mjs",
     "auth:youtube": "node scripts/auth-youtube.mjs",
     "auth:meta": "node scripts/auth-meta.mjs"

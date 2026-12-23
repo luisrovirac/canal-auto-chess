@@ -31,8 +31,8 @@
     },
     {
       "jugada": "Kf5",
-      "texto": "El rey escapa a f5, no hay otra.",
-      "retraso": 1.02
+      "texto": "El rey intenta escapar por f5.",
+      "retraso": 1.58
     },
     {
       "jugada": "Qf1#",

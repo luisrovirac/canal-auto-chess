@@ -4,6 +4,7 @@
 //   Sin --id respeta la pausa (config → publicacion.activa). Con --id X --ya se publica aunque esté en pausa.
 //       --ya: no espera a su hora · --solo: una plataforma · --privado: YouTube en privado (pruebas)
 //       --video-url <https://...mp4>: Instagram descarga el video de ese enlace público (solo con --id)
+//       --simular: dice qué publicaría ahora, sin publicar ni cambiar nada
 // Cada plataforma se reintenta por separado hasta `reintentosMax`; nunca se publica dos veces en la misma.
 import fs from 'fs';
 import path from 'path';
@@ -71,6 +72,10 @@ await conCandado('publicar', 60, async () => {
   } else {
     // los que llevan demasiado retraso no salen solos: hay que darles otra fecha (evita una ráfaga al quitar la pausa)
     item = cola.find((c) => ['pendiente', 'parcial'].includes(c.estado) && new Date(c.publicarEn) <= new Date() && !atrasado(c, cfg) && !impedimento(c, cfg));
+  }
+  if (bandera('--simular')) {
+    const activas = Object.entries(cfg.plataformas).filter(([p, c]) => c.activa && (!arg('--solo') || arg('--solo') === p) && item?.plataformas[p]?.estado !== 'ok').map(([p]) => p);
+    return log(item ? `[simulación] Publicaría ${item.id} (${item.fecha} ${item.hora}) en ${activas.join(', ')}` : '[simulación] No toca publicar nada ahora.');
   }
   if (item) await publicarItem(item);
   limpiar(cola);
