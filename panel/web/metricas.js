@@ -2,6 +2,7 @@
 import { E, h, $, NOMBRE, dia, filtros, hacer, pintar } from './app.js';
 
 const PLATS = ['youtube', 'facebook', 'instagram']; // literal: app.js y este módulo se importan entre sí
+const NOMBRE_CORTO = { youtube: 'Vistas YT', facebook: 'Vistas FB', instagram: 'Vistas IG' };
 const HORAS_MADURO = 48; // antes de 2 días un video no se compara: aún está acumulando vistas
 const MIN_GRUPO = 5; // videos por grupo para atreverse a recomendar
 
@@ -42,13 +43,27 @@ function filasVideos(plats, desde) {
     const ret = m.filter((x) => x.pctVisto !== undefined && x.vistas);
     const pesos = ret.reduce((s, x) => s + x.vistas, 0);
     return [{
-      item: i, cuando, vistas, likes, comentarios, compartidos, seguidores: suma(m, 'seguidores'),
+      item: i, cuando, vistas, likes, comentarios, compartidos, guardados, seguidores: suma(m, 'seguidores'), alcance: suma(m, 'alcance'),
+      segMedio: m.length === 1 ? m[0].segMedio : undefined,
       retencion: pesos ? ret.reduce((s, x) => s + x.pctVisto * x.vistas, 0) / pesos : undefined,
       interaccion: vistas && inter.length ? (inter.reduce((a, b) => a + b, 0) / vistas) * 100 : undefined,
-      porPlat: Object.fromEntries(pubs.map((p) => [p, met[i.id]?.[p]?.vistas])),
+      ...Object.fromEntries(pubs.map((p) => [`vistas_${p}`, met[i.id]?.[p]?.vistas])),
       maduro: new Date(E.ahora) - cuando >= HORAS_MADURO * 3_600_000 && vistas !== undefined,
     }];
   });
+}
+
+function resumir(filas) {
+  const l = filas.filter((f) => f.vistas !== undefined);
+  const ponderada = (k) => { // media ponderada por vistas
+    const c = l.filter((f) => f[k] !== undefined && f.vistas);
+    const pesos = c.reduce((x, f) => x + f.vistas, 0);
+    return pesos ? c.reduce((x, f) => x + f[k] * f.vistas, 0) / pesos : undefined;
+  };
+  return {
+    n: l.length, media: l.length ? Math.round(media(l.map((f) => f.vistas))) : undefined, retencion: ponderada('retencion'), interaccion: ponderada('interaccion'),
+    ...Object.fromEntries(['vistas', 'likes', 'comentarios', 'compartidos', 'guardados', 'seguidores', 'alcance'].map((k) => [k, suma(l, k)])),
+  };
 }
 
 // ───────────────────────── gráfica: vistas nuevas por día ─────────────────────────
@@ -69,10 +84,11 @@ function escala(max) {
 function vistasPorDia(plats, desde) {
   const serie = E.metricas?.serie ?? [];
   const out = [];
+  // el primer día con datos de una plataforma trae todo lo acumulado: no son vistas de ese día
   for (let i = 1; i < serie.length; i++) {
     const [a, b] = [serie[i - 1], serie[i]];
     if (desde && new Date(`${b.fecha}T23:59:59`) < desde) continue;
-    const v = Object.fromEntries(plats.map((p) => [p, Math.max(0, (b.totales[p] ?? 0) - (a.totales[p] ?? 0))]));
+    const v = Object.fromEntries(plats.map((p) => [p, a.totales[p] === undefined ? 0 : Math.max(0, (b.totales[p] ?? 0) - a.totales[p])]));
     out.push({ fecha: b.fecha, desde: a.fecha, v, total: plats.reduce((x, p) => x + v[p], 0) });
   }
   return out;
@@ -143,6 +159,20 @@ function comparativa(titulo, grupos) {
       h('tbody', null, grupos.map((g) => h('tr', null, h('td', null, g.k), h('td', null, cant(g.vistas)), h('td', null, pct(g.retencion)), h('td', null, g.n))))))));
 }
 
+function tablaPlataformas(desde, irA) {
+  const filas = [...PLATS.map((p) => [p, resumir(filasVideos([p], desde))]), ['todas', resumir(filasVideos(PLATS, desde))]];
+  const cols = [['n', 'Videos', cant], ['vistas', 'Vistas', cant], ['media', 'Vistas por video', cant], ['retencion', '% visto', pct], ['interaccion', 'Interacción', pct], ['likes', 'Me gusta', cant], ['comentarios', 'Coment.', cant], ['compartidos', 'Compart.', cant], ['guardados', 'Guardados', cant]];
+  return h('section.tarjeta', null, h('h2', null, 'Por plataforma'), h('div.tabla', null, h('table', null,
+    h('thead', null, h('tr', null, h('th', null, 'Plataforma'), cols.map(([, t]) => h('th', null, t)), h('th', null, 'Seguidores'))),
+    h('tbody', null, filas.map(([p, r]) => h(p === 'todas' ? 'tr.total' : 'tr', null,
+      h('td', null, p === 'todas' ? 'Total' : h('button.enlace', { type: 'button', onclick: () => irA(p) }, h('i', { style: `background:var(--${p})` }), NOMBRE[p])),
+      cols.map(([k, , f]) => h('td', null, f(r[k]))),
+      h('td', null, cant(p === 'todas' ? suma(Object.values(E.metricas?.cuentas ?? {}), 'seguidores') : E.metricas?.cuentas?.[p]?.seguidores))))))),
+  h('p.mini', { style: 'margin-top:8px' }, '«—»: la plataforma no da ese dato o aún no ha llegado. «Videos» cuenta los que ya tienen datos; en el total, cada video cuenta una vez. YouTube no da aquí los seguidores de la cuenta, así que tampoco están en el total.'));
+}
+// Los avisos pueden traer un enlace (p. ej. para habilitar una API).
+const conEnlaces = (t) => t.split(/(https:\/\/[^\s"<>]+)/).map((x, i) => (i % 2 ? h('a', { href: x, target: '_blank', rel: 'noopener' }, 'abrir en Google Cloud') : x.replace(/^ \./, '.')));
+
 // ───────────────────────── vista ─────────────────────────
 const COLUMNAS = [
   ['cuando', 'Publicado', (f) => f.cuando.toLocaleDateString('es', { day: 'numeric', month: 'short' })],
@@ -154,10 +184,14 @@ const COLUMNAS = [
   ['compartidos', 'Compart.', (f) => cant(f.compartidos)],
   ['seguidores', 'Seguidores', (f) => cant(f.seguidores)],
 ];
+const COLUMNAS_TOTAL = PLATS.map((p) => [`vistas_${p}`, NOMBRE_CORTO[p], (f) => cant(f[`vistas_${p}`])]);
+const COLUMNAS_UNA = [['alcance', 'Alcance', (f) => cant(f.alcance)], ['guardados', 'Guardados', (f) => cant(f.guardados)], ['segMedio', 'Tiempo medio', (f) => (f.segMedio === undefined ? '—' : `${nf.format(f.segMedio)} s`)]];
 
 export function vistaMetricas() {
   const m = E.metricas;
-  const plats = filtros.plataforma === 'todas' ? PLATS : [filtros.plataforma];
+  const todas = filtros.plataforma === 'todas';
+  const plats = todas ? PLATS : [filtros.plataforma];
+  const irA = (p) => { filtros.plataforma = p; pintar(); };
   let desde = null;
   if (filtros.dias !== 'todo') { desde = new Date(E.ahora); desde.setDate(desde.getDate() - +filtros.dias); }
   const filas = filasVideos(plats, desde);
@@ -168,8 +202,9 @@ export function vistaMetricas() {
   const cab = [
     h('div.cab', null, h('h1', null, 'Métricas'), h('span.mini', null, m?.actualizado ? `Actualizadas ${new Date(m.actualizado).toLocaleString('es', { dateStyle: 'medium', timeStyle: 'short' })}` : ''),
       h('button.b', { disabled: ocupado, async onclick() { if (await hacer('POST', 'metricas', {}, 'Descargando métricas…')) pintar(); } }, ocupado ? 'Actualizando…' : 'Actualizar')),
-    h('div.fila', null, selector('dias', [['7', 'Últimos 7 días'], ['30', 'Últimos 30 días'], ['90', 'Últimos 90 días'], ['todo', 'Todo']], 'Periodo'), selector('plataforma', [['todas', 'Todas las plataformas'], ...PLATS.map((p) => [p, NOMBRE[p]])], 'Plataforma')),
-    ...Object.entries(m?.errores ?? {}).map(([p, e]) => h('div.aviso', { style: '--t: var(--aviso)' }, h('div', null, h('b', null, `${NOMBRE[p]}: `), e))),
+    h('div.fila', null, h('div.pest', { role: 'group', 'aria-label': 'Plataforma', style: 'margin-right:auto' }, [['todas', 'Total'], ...PLATS.map((p) => [p, NOMBRE[p]])].map(([p, t]) => h('button', { type: 'button', 'aria-pressed': String(p === filtros.plataforma), onclick: () => irA(p) }, t))),
+      selector('dias', [['7', 'Últimos 7 días'], ['30', 'Últimos 30 días'], ['90', 'Últimos 90 días'], ['todo', 'Todo']], 'Periodo')),
+    ...Object.entries(m?.errores ?? {}).filter(([p]) => plats.includes(p)).map(([p, e]) => h('div.aviso', { style: '--t: var(--aviso)' }, h('div', null, h('b', null, `${NOMBRE[p]}: `), conEnlaces(e)))),
   ];
   if (!conDatos.length) {
     const hay = E.items.some((i) => Object.values(i.plataformas).some((p) => p.estado === 'ok'));
@@ -178,25 +213,26 @@ export function vistaMetricas() {
       h('p', null, filas.length ? 'YouTube tarda de 1 a 3 días, e Instagram hasta 48 horas. Prueba a actualizar más tarde.' : hay ? 'Amplía el periodo o elige otra plataforma.' : 'Cuando salgan los primeros videos verás aquí qué hora, dificultad y tipo de reto funcionan mejor.'))];
   }
 
-  const total = (k) => suma(conDatos, k);
-  const ret = conDatos.filter((f) => f.retencion !== undefined && f.vistas);
-  const pesos = ret.reduce((x, f) => x + f.vistas, 0);
-  const inter = conDatos.filter((f) => f.interaccion !== undefined);
-  const vistasInter = inter.reduce((x, f) => x + f.vistas, 0);
+  const r = resumir(filas);
   const cifra = (t, v, nota) => h('div.tarjeta.cifra', null, h('span.sec', null, t), h('b', null, v), h('span.mini', null, nota));
-  const cuentas = plats.filter((p) => m?.cuentas?.[p]?.seguidores !== undefined);
+  const cuentas = todas ? [] : plats.filter((p) => m?.cuentas?.[p]?.seguidores !== undefined);
 
   const porDia = vistasPorDia(plats, desde);
-  const orden = [...filas].sort((a, b) => ((a[filtros.orden] ?? -1) - (b[filtros.orden] ?? -1)) * (filtros.asc ? 1 : -1));
+  const columnasTabla = todas ? [...COLUMNAS.slice(0, 2), ...COLUMNAS_TOTAL, ...COLUMNAS.slice(2)] : [...COLUMNAS, ...COLUMNAS_UNA.filter(([k]) => filas.some((f) => f[k] !== undefined))];
+  const clave = columnasTabla.some(([k]) => k === filtros.orden) ? filtros.orden : 'vistas'; // la columna elegida puede no estar en esta pestaña
+  const orden = [...filas].sort((a, b) => ((a[clave] ?? -1) - (b[clave] ?? -1)) * (filtros.asc ? 1 : -1));
   return [
     ...cab,
     h('div.cifras', null,
-      cifra('Vistas', cant(total('vistas')), `${conDatos.length} ${conDatos.length === 1 ? 'video publicado' : 'videos publicados'} en el periodo`),
-      cifra('Vistas por video', cant(Math.round(media(conDatos.map((f) => f.vistas)))), 'media'),
-      cifra('Parte del video vista', pct(pesos ? ret.reduce((x, f) => x + f.retencion * f.vistas, 0) / pesos : undefined), 'media; más del 100 % = lo repiten'),
-      cifra('Interacción', pct(vistasInter ? inter.reduce((x, f) => x + f.interaccion * f.vistas, 0) / vistasInter : undefined), 'me gusta, comentarios, compartidos y guardados'),
-      cifra('Seguidores ganados', cant(total('seguidores')), 'YouTube y Facebook los dan por video'),
+      cifra('Vistas', cant(r.vistas), `${conDatos.length} ${conDatos.length === 1 ? 'video publicado' : 'videos publicados'} en el periodo`),
+      cifra('Vistas por video', cant(r.media), 'media'),
+      cifra('Parte del video vista', pct(r.retencion), 'media; más del 100 % = lo repiten'),
+      cifra('Interacción', pct(r.interaccion), 'me gusta, comentarios, compartidos y guardados'),
+      (todas || r.seguidores !== undefined) && cifra('Seguidores ganados', cant(r.seguidores), todas ? 'YouTube y Facebook los dan por video' : 'gracias a estos videos'),
+      !todas && r.alcance !== undefined && cifra('Alcance', cant(r.alcance), 'suma del alcance de cada video'),
+      !todas && r.guardados !== undefined && cifra('Guardados', cant(r.guardados), 'veces que guardaron el video'),
       ...cuentas.map((p) => cifra(`Seguidores en ${NOMBRE[p]}`, cant(m.cuentas[p].seguidores), 'total de la cuenta'))),
+    todas && tablaPlataformas(desde, irA),
     h('div.graf', null,
       h('section.tarjeta.todo', null, h('div.fila', { style: 'margin-bottom:12px' }, h('h2', { style: 'margin-right:auto' }, 'Vistas nuevas por día'),
         plats.length > 1 && h('div.leyenda', null, plats.map((p) => h('span', null, h('i', { style: `background:var(--${p})` }), NOMBRE[p])))),
@@ -207,8 +243,8 @@ export function vistaMetricas() {
       FACTORES.map(([t, k]) => [t, agrupar(filas, k)]).filter(([, g]) => g.length).map(([t, g]) => comparativa(t, g))),
     h('p.mini', null, `Las comparativas muestran la media de vistas por video y solo cuentan videos con más de ${HORAS_MADURO} horas publicados.`),
     h('section.tarjeta', null, h('h2', null, 'Video a video'), h('div.tabla', null, h('table', null,
-      h('thead', null, h('tr', null, h('th', null, 'Video'), COLUMNAS.map(([k, t]) => h('th', { 'aria-sort': filtros.orden === k ? (filtros.asc ? 'ascending' : 'descending') : 'none' },
-        h('button', { onclick() { filtros.asc = filtros.orden === k && !filtros.asc; filtros.orden = k; pintar(); } }, t, filtros.orden === k ? (filtros.asc ? ' ↑' : ' ↓') : ''))))),
-      h('tbody', null, orden.map((f) => h('tr', null, h('td.largo', null, h('a', { href: `#/videos/${f.item.id}` }, f.item.id), ` ${f.item.textos.titulo}`), COLUMNAS.map(([, , v]) => h('td', null, v(f))))))))),
+      h('thead', null, h('tr', null, h('th', null, 'Video'), columnasTabla.map(([k, t]) => h('th', { 'aria-sort': clave === k ? (filtros.asc ? 'ascending' : 'descending') : 'none' },
+        h('button', { onclick() { filtros.asc = clave === k && !filtros.asc; filtros.orden = k; pintar(); } }, t, clave === k ? (filtros.asc ? ' ↑' : ' ↓') : ''))))),
+      h('tbody', null, orden.map((f) => h('tr', null, h('td.largo', null, h('a', { href: `#/videos/${f.item.id}` }, f.item.id), ` ${f.item.textos.titulo}`), columnasTabla.map(([, , v]) => h('td', null, v(f))))))))),
   ];
 }

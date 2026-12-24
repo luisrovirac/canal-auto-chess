@@ -185,6 +185,14 @@ test('publicar usa las claves de cada cuenta, y dos ejecuciones a la vez no repi
   for (const u of [ana, beto]) assert.equal((await conUsuario(u.id, () => leer(() => leerItem('00001')))).estado, 'publicado');
 });
 
+test('métricas de YouTube: sin Analytics, salen las básicas con el aviso', async () => {
+  const r = await correr(['--import', './pruebas/red-falsa.mjs', 'scripts/metricas.mjs']);
+  assert.equal(r.codigo, 0, r.salida);
+  const { metricas: m } = (await pedir(ana, 'GET', 'api/estado')).d;
+  assert.deepEqual(m.videos['00001'].youtube, { vistas: 123, likes: 4, comentarios: 0 });
+  assert.match(m.errores.youtube, /Analytics API.*https:\/\/console\.cloud\.google\.com/);
+});
+
 test('si el proceso muere mientras sube, no se vuelve a publicar solo', async () => {
   await sembrar(ana, 'ana');
   assert.equal((await publicar([], { RED_FALSA_MORIR: 'subida.falsa' })).codigo, 9);

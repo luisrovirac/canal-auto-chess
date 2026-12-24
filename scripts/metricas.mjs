@@ -14,9 +14,38 @@ const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : undefined)
 const redondear = (v) => (num(v) === undefined ? undefined : +v.toFixed(1));
 const retencion = (seg, total) => (num(seg) !== undefined && total ? redondear((seg / total) * 100) : undefined);
 
-// YouTube Analytics API: va con 1–3 días de retraso, pero no usa la cuota de la Data API.
+// Primero YouTube Analytics (todo, con 1–3 días de retraso); si falla, lo básico de la Data API.
 async function youtube(videos) {
   const token = await tokenYouTube();
+  try { return await youtubeAnalytics(videos, token); } catch (e) {
+    let basico;
+    try { basico = await youtubeBasico(videos, token); } catch (e2) {
+      log(`  youtube, respaldo: ${e2.message}`);
+      throw e; // lo que hay que arreglar es Analytics
+    }
+    return { videos: basico, aviso: `${e.message} Mientras tanto solo se actualizan vistas, me gusta y comentarios.` };
+  }
+}
+
+// Data API v3: 1 unidad de cuota por cada 50 videos.
+async function youtubeBasico(videos, token) {
+  const out = {};
+  for (let i = 0; i < videos.length; i += 50) {
+    const lote = videos.slice(i, i + 50);
+    const q = new URLSearchParams({ part: 'statistics', id: lote.map((v) => v.ref).join(','), maxResults: '50' });
+    const r = await fetch(`https://www.googleapis.com/youtube/v3/videos?${q}`, { headers: { Authorization: `Bearer ${token}` } });
+    const d = await r.json();
+    if (!r.ok) throw new Error(`YouTube Data ${r.status}: ${d.error?.message?.slice(0, 200)}`);
+    for (const { id, statistics: e = {} } of d.items ?? []) {
+      const v = lote.find((x) => x.ref === id);
+      const n = (x) => (x === undefined ? undefined : Number(x)); // vienen como texto
+      if (v) out[v.id] = { vistas: n(e.viewCount), likes: n(e.likeCount), comentarios: n(e.commentCount) };
+    }
+  }
+  return out;
+}
+
+async function youtubeAnalytics(videos, token) {
   const out = {};
   const desde = videos.map((v) => v.publicado.slice(0, 10)).sort()[0];
   for (let i = 0; i < videos.length; i += 200) {
@@ -29,7 +58,10 @@ async function youtube(videos) {
     const r = await fetch(`https://youtubeanalytics.googleapis.com/v2/reports?${q}`, { headers: { Authorization: `Bearer ${token}` } });
     const d = await r.json();
     if (!r.ok) {
-      if (d.error?.errors?.[0]?.reason === 'accessNotConfigured') throw new Error('Falta habilitar "YouTube Analytics API" en Google Cloud.');
+      if (d.error?.errors?.[0]?.reason === 'accessNotConfigured') {
+        const proyecto = requerir('YT_CLIENT_ID')[0].match(/^\d+(?=-)/)?.[0]; // el id de cliente empieza por el número del proyecto
+        throw new Error(`Falta habilitar "YouTube Analytics API" en Google Cloud: https://console.cloud.google.com/apis/library/youtubeanalytics.googleapis.com${proyecto ? `?project=${proyecto}` : ''} .`);
+      }
       if (r.status === 401 || r.status === 403) throw new Error(`Sin permiso para leer métricas: vuelve a conectar YouTube en Mi cuenta. (${d.error?.message?.slice(0, 160)})`);
       throw new Error(`YouTube Analytics ${r.status}: ${d.error?.message?.slice(0, 200)}`);
     }
@@ -103,7 +135,10 @@ async function actualizar() {
     if (!publicados.length) { delete met.errores[p]; continue; }
     try {
       const { videos, seguidores, aviso } = await leerDe(publicados, cfg);
-      for (const [id, m] of Object.entries(videos)) (met.videos[id] ??= {})[p] = m;
+      for (const [id, m] of Object.entries(videos)) {
+        const nuevos = Object.fromEntries(Object.entries(m).filter(([, v]) => v !== undefined && v !== null));
+        (met.videos[id] ??= {})[p] = { ...met.videos[id][p], ...nuevos }; // lo que hoy no llegó conserva su último valor
+      }
       if (seguidores !== undefined) met.cuentas[p] = { seguidores };
       if (aviso) met.errores[p] = aviso;
       else delete met.errores[p];

@@ -92,7 +92,9 @@ Además: *desaprobado*, *publicado*, *publicado en parte* y *con errores*. Edita
 La cuota normal de lectura de la API está agotada en este proyecto, así que las métricas salen de otra API:
 
 1. En Google Cloud (proyecto del canal) busca **YouTube Analytics API** y pulsa *Enable*.
-2. Ejecuta otra vez `pnpm auth:youtube` y acepta el permiso nuevo (ver informes de YouTube Analytics).
+2. Si el panel pide permiso, vuelve a conectar YouTube en **Mi cuenta** y acepta ver los informes de YouTube Analytics.
+
+Mientras Analytics falle, se intenta leer lo básico (vistas, me gusta y comentarios) de la YouTube Data API.
 
 ### Facebook + Instagram
 
