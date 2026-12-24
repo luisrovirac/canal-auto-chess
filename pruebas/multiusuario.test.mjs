@@ -185,6 +185,17 @@ test('publicar usa las claves de cada cuenta, y dos ejecuciones a la vez no repi
   for (const u of [ana, beto]) assert.equal((await conUsuario(u.id, () => leer(() => leerItem('00001')))).estado, 'publicado');
 });
 
+test('el tablero se puede ver con otro FEN y otras jugadas sin guardar', async () => {
+  const fen = '6k1/5ppp/8/8/8/8/8/R3K3 w - - 0 1';
+  const ver = (b) => pedir(ana, 'POST', 'api/posiciones', b);
+  const bien = (await ver({ fen, jugadas: ['Ra8#'] })).d;
+  assert.deepEqual([bien.error, bien.posiciones.length, bien.posiciones[1].hasta], [null, 2, 'a8']);
+  const mal = (await ver({ fen, jugadas: ['Ra7', 'Qh1', 'Ra8#'] })).d;
+  assert.deepEqual([mal.error.k, mal.posiciones.length], [1, 2]);
+  assert.equal((await ver({ fen: 'nada', jugadas: [] })).codigo, 400);
+  assert.equal((await pedir(null, 'POST', 'api/posiciones', { fen, jugadas: [] })).codigo, 401);
+});
+
 test('métricas de YouTube: sin Analytics, salen las básicas con el aviso', async () => {
   const r = await correr(['--import', './pruebas/red-falsa.mjs', 'scripts/metricas.mjs']);
   assert.equal(r.codigo, 0, r.salida);

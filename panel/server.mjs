@@ -173,6 +173,26 @@ function estado() {
   };
 }
 
+// Las posiciones de la solución, hasta la primera jugada que no se pueda hacer (`error.k` = su índice).
+function recorrer(fen, jugadas) {
+  const c = new Chess(fen);
+  const posiciones = [{ fen }];
+  for (const [k, j] of jugadas.entries()) {
+    try {
+      const m = c.move(j);
+      posiciones.push({ fen: c.fen(), san: m.san, desde: m.from, hasta: m.to });
+    } catch {
+      return { posiciones, error: { k, mensaje: j ? `Jugada ${k + 1}: "${j}" no es legal en esa posición.` : `Falta escribir la jugada ${k + 1}.` } };
+    }
+  }
+  return { posiciones, error: null };
+}
+// Tablero de lo que hay en el formulario, sin guardar nada.
+function verPosiciones(b) {
+  exigir(Array.isArray(b.jugadas) && b.jugadas.length <= 9 && b.jugadas.every((j) => typeof j === 'string' && j.length <= 10), 'Jugadas no válidas');
+  return recorrer(leerFen(b.fen), b.jugadas.map((j) => j.trim()));
+}
+
 function detalle(id) {
   exigir(esId(id), 'Id no válido');
   const item = leerItem(id);
@@ -181,8 +201,7 @@ function detalle(id) {
   const r = { item: resumenItem(item, config()), puzzle, avisos: [], posiciones: [], sugerencias: null, portadas: opcionesPortada() };
   if (!puzzle) return r;
   try {
-    const c = new Chess(puzzle.fen);
-    r.posiciones = [{ fen: puzzle.fen }, ...puzzle.pasos.map((p) => { const m = c.move(p.jugada); return { fen: c.fen(), san: m.san, desde: m.from, hasta: m.to }; })];
+    r.posiciones = recorrer(puzzle.fen, puzzle.pasos.map((p) => p.jugada)).posiciones;
     r.avisos = avisosPuzzle(puzzle, item.textos);
     r.sugerencias = sugerencias(puzzle, analizarPuzzle(puzzle), abrirPlantillas(idTipo(puzzle)));
   } catch (e) {
@@ -742,6 +761,7 @@ const LENTAS = {
 };
 function api(metodo, partes, cuerpo) {
   if (partes[0] === 'videos' && partes[1]) exigir(esId(partes[1]), 'Id no válido');
+  if (metodo === 'POST' && partes[0] === 'posiciones') return verPosiciones(cuerpo);
   if (LENTAS.crear(metodo, partes)) return crear(cuerpo);
   if (LENTAS.reescribir(metodo, partes)) return reescribir(partes[1], cuerpo);
   if (LENTAS.editar(metodo, partes)) return editar(partes[1], cuerpo);

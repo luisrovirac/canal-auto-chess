@@ -521,19 +521,56 @@ async function vistaDetalle(id) {
   const pintarPistas = () => cajaPistas.replaceChildren(...P.pistas.map((x, k) => h('div.quitable', null, campo(`Pista ${k + 1}`, conOpciones(x, sug?.pistas[k])),
     h('button.b', { type: 'button', 'aria-label': `Quitar la pista ${k + 1}`, onclick() { P.pistas.splice(k, 1); pintarPistas(); alEditar(); } }, '✕'))),
   h('div', null, h('button.b', { type: 'button', disabled: P.pistas.length >= 6, onclick() { P.pistas.push(linea('', 60)); pintarPistas(); alEditar(); } }, 'Añadir pista')));
-  const nuevoPaso = (x = {}) => ({
-    jugada: h('input', { value: x.jugada ?? '', maxLength: 10, 'aria-label': 'Jugada, en notación inglesa', placeholder: 'Qxf7#' }),
+  const nuevoPaso = (x = {}, k = -1) => ({
+    frases: sug?.pasos[k], // van con la jugada, aunque cambie de sitio
+    jugada: h('input', { value: x.jugada ?? '', maxLength: 10, oninput: () => pronto(), 'aria-label': 'Jugada, en notación inglesa', placeholder: 'Qxf7#' }),
     texto: area(x.texto, 300),
     retraso: num(x.retraso, 0, 15, { placeholder: 'Auto', 'aria-label': 'Segundo en que se mueve la pieza' }),
     insignia: h('select', { 'aria-label': 'Signo de la jugada' }, opciones(SIGNOS, x.insignia ?? '')),
   });
   const cajaPasos = h('div');
-  const pintarPasos = () => cajaPasos.replaceChildren(...P.pasos.map((x, k) => h('div.paso-j', null, x.jugada, h('div', { style: 'display:grid;gap:8px' }, conOpciones(x.texto, sug?.pasos[k]), h('div.dos', null, campo('Signo', x.insignia), campo('Segundo', x.retraso))))),
+  const quitadas = []; // [{ k, pasos }], para deshacer
+  const cambiarPasos = () => { pintarPasos(); alEditar(); actualizarTablero(); };
+  const quitar = (k, n) => { quitadas.push({ k, pasos: P.pasos.splice(k, n) }); cambiarPasos(); };
+  const pintarPasos = () => cajaPasos.replaceChildren(...P.pasos.map((x, k) => h('div.paso-j', null, x.jugada, h('div', { style: 'display:grid;gap:8px' }, conOpciones(x.texto, x.frases), h('div.dos', null, campo('Signo', x.insignia), campo('Segundo', x.retraso)),
+    P.pasos.length > 1 && h('div.fila', null,
+      h('button.b', { type: 'button', 'aria-label': `Quitar la jugada ${k + 1}`, onclick: () => quitar(k, 1) }, '✕ Quitar'),
+      k > 0 && k < P.pasos.length - 1 && h('button.b', { type: 'button', 'aria-label': `Quitar la jugada ${k + 1} y las siguientes`, onclick: () => quitar(k, P.pasos.length) }, 'Quitar esta y las siguientes'))))),
     h('div.fila', { style: 'padding-top:10px' },
-      h('button.b', { type: 'button', disabled: P.pasos.length >= 9, onclick() { P.pasos.push(nuevoPaso()); pintarPasos(); alEditar(); } }, 'Añadir jugada'),
-      h('button.b', { type: 'button', disabled: P.pasos.length <= 1, onclick() { P.pasos.pop(); pintarPasos(); alEditar(); } }, 'Quitar la última')));
+      h('button.b', { type: 'button', disabled: P.pasos.length >= 9, onclick() { P.pasos.push(nuevoPaso()); cambiarPasos(); P.pasos.at(-1).jugada.focus(); } }, 'Añadir jugada'),
+      h('button.b', { type: 'button', disabled: P.pasos.length <= 1, onclick: () => quitar(P.pasos.length - 1, 1) }, 'Quitar la última'),
+      quitadas.length > 0 && h('button.b', { type: 'button', disabled: P.pasos.length + quitadas.at(-1).pasos.length > 9, onclick() { const q = quitadas.pop(); P.pasos.splice(q.k, 0, ...q.pasos); cambiarPasos(); } }, 'Deshacer quitar')));
+
+  // el tablero sigue lo que hay en el formulario, sin guardar
+  let pos = posiciones;
+  let viendo = 0;
+  let vez = 0;
+  let espera;
+  const estadoPos = h('p.mini', { 'aria-live': 'polite' });
+  const pronto = () => { clearTimeout(espera); espera = setTimeout(actualizarTablero, 350); };
+  async function actualizarTablero(mostrar) {
+    clearTimeout(espera);
+    const n = ++vez;
+    let r;
+    let fallo;
+    try { r = await pedir('POST', 'posiciones', { fen: P.fen.value, jugadas: P.pasos.map((x) => x.jugada.value) }); } catch (e) { fallo = e.message; }
+    if (n !== vez) return; // ya hay otra petición más nueva
+    P.pasos.forEach((x, k) => x.jugada.setAttribute('aria-invalid', String(r?.error?.k === k)));
+    P.fen.setAttribute('aria-invalid', String(!r));
+    estadoPos.style.color = r && !r.error ? '' : 'var(--error)';
+    if (!r) estadoPos.textContent = `${fallo} El tablero sigue mostrando la última posición válida.`;
+    else {
+      pos = r.posiciones;
+      estadoPos.textContent = r.error ? `${r.error.mensaje} El tablero llega hasta la anterior.`
+        : `Tablero actualizado: ${plural(pos.length - 1, 'jugada', 'jugadas')}${pos.at(-1).san?.endsWith('#') ? ', termina en mate' : ''}.${pos.length % 2 ? ' La última es del rival: quita o añade una.' : ''}`;
+    }
+    if (mostrar) viendo = 0;
+    if (mostrar || viendoPestana === 'tablero') pestana('tablero');
+    if (mostrar) caja.scrollIntoView({ block: 'nearest' });
+  }
   if (P) {
     P.pasos = p.pasos.map(nuevoPaso);
+    P.fen.addEventListener('input', pronto);
     pintarPistas();
     pintarPasos();
   }
@@ -609,10 +646,12 @@ async function vistaDetalle(id) {
   const caja = h('div');
   const vistas = [
     !e1 && ['video', 'Video', () => i.versionVideo ? h('video', { src: media(i, 'mp4'), controls: true, playsInline: true, preload: 'metadata' }) : h('div.vacio-msg', null, 'El archivo del video ya no está en el disco.')],
-    posiciones.length > 0 && ['tablero', 'Tablero', () => visorTablero(posiciones)],
+    P && ['tablero', 'Tablero', () => pos.length ? visorTablero(pos, viendo, (k) => { viendo = k; }) : h('div.vacio-msg', null, 'La posición (FEN) no es válida.')],
     ['portada', 'Portada', vistaPortada],
   ].filter(Boolean);
+  let viendoPestana;
   const pestana = (cual) => {
+    viendoPestana = cual;
     caja.replaceChildren(vistas.find(([k]) => k === cual)[2]());
     for (const b of pest.children) b.setAttribute('aria-pressed', String(b.dataset.c === cual));
   };
@@ -687,7 +726,8 @@ async function vistaDetalle(id) {
             h('div', null, h('button.b', { type: 'button', onclick: probar }, 'Probar la portada'))),
           seccion('Pistas', 'Salen en pantalla durante la cuenta atrás.', cajaPistas),
           seccion('Posición y solución', 'Jugadas en notación inglesa: K rey, Q dama, R torre, B alfil, N caballo. "Segundo" es cuándo se mueve la pieza dentro de la frase; vacío, se calcula con la voz.',
-            campo('Posición (FEN)', P.fen), cajaPasos,
+            campo('Posición (FEN)', P.fen),
+            h('div.fila', null, h('button.b', { type: 'button', onclick: () => actualizarTablero(true) }, 'Actualizar tablero')), estadoPos, cajaPasos,
             h('div.dos', null, campo('Temas, separados por comas', P.temas), campo('Idioma de la voz y los rótulos', P.idioma))),
         ],
         h('section.tarjeta.form', null, h('h2', null, 'Textos de la publicación'),

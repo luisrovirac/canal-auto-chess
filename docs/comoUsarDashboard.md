@@ -40,6 +40,7 @@ En **Videos → Etapa 1 · sin revisar**, abre cada reto. Mira el tablero, los t
 
 - **Está bien**: **Dar por revisado**. Pasa solo al siguiente.
 - **Cambiar algún texto**: edítalo y pulsa **Guardar y dar por revisado**.
+- **Cambiar el FEN o las jugadas**: en **Posición y solución**. El tablero se actualiza solo mientras escribes (o con **Actualizar tablero**), sin guardar, y marca en rojo la jugada que no sea legal. Cada jugada tiene **Quitar** y **Quitar esta y las siguientes**; **Deshacer quitar** las recupera.
 - **No te gusta la posición**: **Con otro puzzle**. Conserva la fecha.
 - **No te gustan los textos**: **Con otros textos**.
 - **No lo quieres**: **Desaprobar** (no se publica y su hueco queda libre) o **Borrar**.

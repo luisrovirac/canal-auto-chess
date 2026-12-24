@@ -18,12 +18,14 @@ export function tablero(fen, { abajo, marcadas = [] } = {}) {
 }
 
 // Tablero con botones para recorrer la solución. `posiciones` = [{ fen, san?, desde?, hasta? }, …]
-export function visorTablero(posiciones) {
+// `inicio`: por cuál empezar. `alIr(k)`: avisa de la que se está viendo.
+export function visorTablero(posiciones, inicio = 0, alIr) {
   const abajo = posiciones[0].fen.split(' ')[1];
   const caja = h('div');
   let k = 0;
   const ir = (n) => {
     k = Math.max(0, Math.min(posiciones.length - 1, n));
+    alIr?.(k);
     const p = posiciones[k];
     caja.replaceChildren(
       tablero(p.fen, { abajo, marcadas: [p.desde, p.hasta] }),
@@ -32,6 +34,6 @@ export function visorTablero(posiciones) {
         h('span', { 'aria-live': 'polite' }, k ? `${k}. ${p.san}` : 'Posición del reto'),
         h('button.b', { type: 'button', disabled: k === posiciones.length - 1, 'aria-label': 'Jugada siguiente', onclick: () => ir(k + 1) }, '›')));
   };
-  ir(0);
+  ir(inicio);
   return caja;
 }
