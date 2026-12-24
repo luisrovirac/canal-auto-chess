@@ -1,7 +1,6 @@
-// Tablero dibujado a partir de un FEN, sin imágenes ni dependencias.
+// Tablero dibujado a partir de un FEN. Las piezas (piezas/*.svg) son las mismas que las del video: las de react-chessboard.
 import { h } from './app.js';
 
-const PIEZAS = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
 const NOMBRES = { k: 'rey', q: 'dama', r: 'torre', b: 'alfil', n: 'caballo', p: 'peón' };
 
 // `abajo`: 'w' o 'b' (por defecto, quien mueve). `marcadas`: casillas de la última jugada.
@@ -13,7 +12,7 @@ export function tablero(fen, { abajo, marcadas = [] } = {}) {
   const texto = casillas.filter((k) => k.c).map((k) => `${NOMBRES[k.c.toLowerCase()]} ${k.c === k.c.toLowerCase() ? 'negro' : 'blanco'} en ${k.casilla}`).join(', ');
   return h('div.tablero', { role: 'img', 'aria-label': `Tablero: ${texto}` }, casillas.map((k, i) =>
     h(`span${k.oscura ? '.osc' : ''}${marcadas.includes(k.casilla) ? '.marca-j' : ''}`, null,
-      k.c && h(`i.${k.c === k.c.toLowerCase() ? 'neg' : 'bla'}`, null, PIEZAS[k.c.toLowerCase()] + '\uFE0E'),
+      k.c && h('i', { style: `background-image:url(/piezas/${k.c === k.c.toLowerCase() ? 'b' : 'w'}${k.c.toUpperCase()}.svg)` }),
       i % 8 === 0 && h('small.num', null, k.casilla[1]),
       i >= 56 && h('small.let', null, k.casilla[0]))));
 }

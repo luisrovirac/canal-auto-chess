@@ -148,9 +148,7 @@ fieldset.form { border: 0; padding: 0; margin: 0; min-width: 0; }
 .tablero .osc { background: #7f8694; }
 .tablero .marca-j { background: #a9acf5; }
 .tablero .osc.marca-j { background: #6f73e0; }
-.tablero i { font: 400 10.5cqw/1 "Segoe UI Symbol", "Noto Sans Symbols 2", "DejaVu Sans", sans-serif; font-style: normal; }
-.tablero .bla { color: #fff; -webkit-text-stroke: .35cqw #111; paint-order: stroke fill; }
-.tablero .neg { color: #111; }
+.tablero i { width: 94%; height: 94%; background: center / contain no-repeat; }
 .tablero small { position: absolute; font-size: 2.6cqw; line-height: 1; color: #1b1d22; }
 .tablero .num { top: .6cqw; left: .6cqw; }
 .tablero .let { bottom: .6cqw; right: .6cqw; }
