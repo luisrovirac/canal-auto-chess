@@ -43,7 +43,7 @@ function filasVideos(plats, desde) {
     const ret = m.filter((x) => x.pctVisto !== undefined && x.vistas);
     const pesos = ret.reduce((s, x) => s + x.vistas, 0);
     return [{
-      item: i, cuando, vistas, likes, comentarios, compartidos, guardados, seguidores: suma(m, 'seguidores'), alcance: suma(m, 'alcance'),
+      item: i, tipo: i.reto, cuando, vistas, likes, comentarios, compartidos, guardados, seguidores: suma(m, 'seguidores'), alcance: suma(m, 'alcance'),
       segMedio: m.length === 1 ? m[0].segMedio : undefined,
       retencion: pesos ? ret.reduce((s, x) => s + x.pctVisto * x.vistas, 0) / pesos : undefined,
       interaccion: vistas && inter.length ? (inter.reduce((a, b) => a + b, 0) / vistas) * 100 : undefined,
@@ -175,6 +175,7 @@ const conEnlaces = (t) => t.split(/(https:\/\/[^\s"<>]+)/).map((x, i) => (i % 2 
 
 // ───────────────────────── vista ─────────────────────────
 const COLUMNAS = [
+  ['tipo', 'Tipo', (f) => f.tipo],
   ['cuando', 'Publicado', (f) => f.cuando.toLocaleDateString('es', { day: 'numeric', month: 'short' })],
   ['vistas', 'Vistas', (f) => cant(f.vistas)],
   ['retencion', '% visto', (f) => pct(f.retencion)],
@@ -218,9 +219,9 @@ export function vistaMetricas() {
   const cuentas = todas ? [] : plats.filter((p) => m?.cuentas?.[p]?.seguidores !== undefined);
 
   const porDia = vistasPorDia(plats, desde);
-  const columnasTabla = todas ? [...COLUMNAS.slice(0, 2), ...COLUMNAS_TOTAL, ...COLUMNAS.slice(2)] : [...COLUMNAS, ...COLUMNAS_UNA.filter(([k]) => filas.some((f) => f[k] !== undefined))];
+  const columnasTabla = todas ? [...COLUMNAS.slice(0, 3), ...COLUMNAS_TOTAL, ...COLUMNAS.slice(3)] : [...COLUMNAS, ...COLUMNAS_UNA.filter(([k]) => filas.some((f) => f[k] !== undefined))];
   const clave = columnasTabla.some(([k]) => k === filtros.orden) ? filtros.orden : 'vistas'; // la columna elegida puede no estar en esta pestaña
-  const orden = [...filas].sort((a, b) => ((a[clave] ?? -1) - (b[clave] ?? -1)) * (filtros.asc ? 1 : -1));
+  const orden = [...filas].sort((a, b) => (clave === 'tipo' ? a.tipo.localeCompare(b.tipo, 'es', { numeric: true }) : (a[clave] ?? -1) - (b[clave] ?? -1)) * (filtros.asc ? 1 : -1));
   return [
     ...cab,
     h('div.cifras', null,
