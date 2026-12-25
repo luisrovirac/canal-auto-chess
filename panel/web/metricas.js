@@ -43,7 +43,7 @@ function filasVideos(plats, desde) {
     const ret = m.filter((x) => x.pctVisto !== undefined && x.vistas);
     const pesos = ret.reduce((s, x) => s + x.vistas, 0);
     return [{
-      item: i, tipo: i.reto, cuando, vistas, likes, comentarios, compartidos, guardados, seguidores: suma(m, 'seguidores'), alcance: suma(m, 'alcance'),
+      item: i, tipo: i.tipoNombre, cuando, vistas, likes, comentarios, compartidos, guardados, seguidores: suma(m, 'seguidores'), alcance: suma(m, 'alcance'),
       segMedio: m.length === 1 ? m[0].segMedio : undefined,
       retencion: pesos ? ret.reduce((s, x) => s + x.pctVisto * x.vistas, 0) / pesos : undefined,
       interaccion: vistas && inter.length ? (inter.reduce((a, b) => a + b, 0) / vistas) * 100 : undefined,
